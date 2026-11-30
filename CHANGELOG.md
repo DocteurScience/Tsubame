@@ -38,6 +38,7 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Vidéo illisible : la raison s'affiche. Le Snap contient les greffons GStreamer des vidéos de Bluesky (HLS, H.264).
 - Une réponse affiche au-dessus le post auquel elle répond.
 - Mode démonstration : heures et dates dans la langue de l'interface.
 - Heure sur 12 heures en anglais.

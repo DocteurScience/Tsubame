@@ -349,8 +349,20 @@ fn add_play_button(overlay: &gtk::Overlay, playlist: &str, description: &str, he
                     &gtk::Label::builder()
                         .label(gettext("Cette vidéo ne peut pas être lue."))
                         .wrap(true)
+                        .build(),
+                );
+                // La raison donnée par GStreamer (décodeur ou greffon manquant, réseau), pour
+                // un signalement.
+                message.append(
+                    &gtk::Label::builder()
+                        .label(error.message())
+                        .wrap(true)
+                        .selectable(true)
                         .vexpand(true)
                         .valign(gtk::Align::Start)
+                        .margin_start(12)
+                        .margin_end(12)
+                        .css_classes(["caption"])
                         .build(),
                 );
                 overlay.set_child(Some(&message));

@@ -49,6 +49,12 @@ parts:
       # OpenSSL du système (reqwest) : pkg-config ne cherche que dans le SDK.
       - OPENSSL_INCLUDE_DIR: /usr/include
       - OPENSSL_LIB_DIR: /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
+    # Lecture des vidéos de Bluesky (HLS, H.264, AAC) : le snap GNOME n'a pas ces greffons
+    # GStreamer (gst-libav décode le H.264 et l'AAC, les autres lisent la liste HLS).
+    stage-packages:
+      - gstreamer1.0-libav
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-bad
     build-packages:
       - curl
       - libssl-dev
