@@ -472,6 +472,7 @@ pub fn post_from_view(post: &PostView, now: DateTime<Utc>) -> Post {
         link: link(post),
         group: Vec::new(),
         group_key: None,
+        parent: None,
     }
 }
 
@@ -608,6 +609,14 @@ pub fn post_from_feed(item: &FeedViewPost, now: DateTime<Utc>) -> Post {
         Union::Refs(ReplyRefParentRefs::PostView(parent)) => Some(display_name(&parent.author)),
         _ => None,
     });
+    // Le post auquel il répond, pour le montrer au-dessus (comme sur Bluesky). Pas pour un
+    // repost : le contexte est alors celui du repost.
+    if reposted_by.is_none()
+        && let Some(reply) = &item.reply
+        && let Union::Refs(ReplyRefParentRefs::PostView(parent)) = &reply.parent
+    {
+        post.parent = Some(Box::new(post_from_view(parent, now)));
+    }
     post.context = match (reposted_by, replying_to) {
         _ if pinned_here => Some(gettext("Épinglé")),
         (Some(by), _) => Some(gettext("{} a reposté").replace("{}", &by)),
@@ -915,6 +924,7 @@ pub fn post_from_notification(
             link: None,
             group: Vec::new(),
             group_key: None,
+            parent: None,
         },
     };
     let author = &notification.author;
@@ -2663,6 +2673,10 @@ mod tests {
         let item: FeedViewPost = serde_json::from_value(item).unwrap();
         let post = post_from_feed(&item, now());
         assert_eq!(post.context.as_deref(), Some("En réponse à Aya Koné"));
+        // Le post d'origine est gardé, pour être affiché au-dessus.
+        let parent = post.parent.as_deref().expect("post parent");
+        assert_eq!(parent.name, "Aya Koné");
+        assert!(parent.parent.is_none());
     }
 
     #[test]
@@ -2830,12 +2844,14 @@ mod tests {
             name: "Aya".into(),
             group: vec![person("Aya"), person("Lucie")],
             group_key: key.clone(),
+            parent: None,
             ..Post::unavailable()
         };
         let more = Post {
             unread: true,
             group: vec![person("Nadia"), person("Romain")],
             group_key: key,
+            parent: None,
             ..Post::unavailable()
         };
         merge_group(&mut card, more);

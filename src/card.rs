@@ -1028,6 +1028,9 @@ pub fn post_card(post: &Post) -> gtk::Box {
     if post.unread {
         card.add_css_class("unread");
     }
+    if let Some(parent) = &post.parent {
+        body.append(&embedded_card(parent, Embedded::Parent));
+    }
     if let Some(context) = &post.context {
         body.append(&label(context, &["dim-label", "caption"]));
     }
@@ -1045,7 +1048,7 @@ pub fn post_card(post: &Post) -> gtk::Box {
         body.append(&link_card(link));
     }
     if let Some(quoted) = &post.quote {
-        body.append(&quote_card(quoted));
+        body.append(&embedded_card(quoted, Embedded::Quote));
     }
     body.append(&stats(post));
     card
@@ -1126,9 +1129,18 @@ fn link_card(link: &Link) -> gtk::Widget {
     button.upcast()
 }
 
-/// Post cité, en petite carte dans celle du post. Un clic l'ouvre ; un
+/// Post montré en petite carte dans celle d'un autre.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Embedded {
+    /// Post cité.
+    Quote,
+    /// Post auquel répond celui de la carte, affiché au-dessus.
+    Parent,
+}
+
+/// Post cité, ou post auquel répond celui de la carte, en petite carte. Un clic l'ouvre ; un
 /// post supprimé ou invisible n'affiche que la raison.
-fn quote_card(quoted: &Post) -> gtk::Widget {
+fn embedded_card(quoted: &Post, kind: Embedded) -> gtk::Widget {
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -1188,8 +1200,14 @@ fn quote_card(quoted: &Post) -> gtk::Widget {
         .css_classes(["quote-card"])
         .build();
     button.append(&body);
+    if kind == Embedded::Parent {
+        button.add_css_class("parent-card");
+    }
     button.update_property(&[gtk::accessible::Property::Label(&fill(
-        gettext("Post cité de {} : {}"),
+        match kind {
+            Embedded::Quote => gettext("Post cité de {} : {}"),
+            Embedded::Parent => gettext("En réponse au post de {} : {}"),
+        },
         &[&quoted.name, &quoted.text],
     ))]);
     let key = entry.key.clone();
@@ -1332,7 +1350,7 @@ pub fn post_detail(post: &Post) -> gtk::Box {
         body.append(&link_card(link));
     }
     if let Some(quoted) = &post.quote {
-        body.append(&quote_card(quoted));
+        body.append(&embedded_card(quoted, Embedded::Quote));
     }
 
     // Les boutons passent à la ligne quand le volet est étroit.

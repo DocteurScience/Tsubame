@@ -64,6 +64,8 @@ pub struct Post {
     /// ancienne, et la clé du groupe (raison, post concerné).
     pub group: Vec<Person>,
     pub group_key: Option<(String, String)>,
+    /// Post auquel celui-ci répond, quand le fil le fournit : affiché au-dessus de la réponse.
+    pub parent: Option<Box<Post>>,
 }
 
 /// Personne citée dans une notification regroupée.
@@ -127,6 +129,7 @@ impl Post {
             link: None,
             group: Vec::new(),
             group_key: None,
+            parent: None,
         }
     }
 }
@@ -376,6 +379,7 @@ fn post(
         link: None,
         group: Vec::new(),
         group_key: None,
+        parent: None,
     }
 }
 
@@ -591,6 +595,31 @@ pub fn posts(feed: Feed) -> Vec<Post> {
                 3,
                 22,
             ),
+            // Réponse : le post auquel elle répond s'affiche au-dessus.
+            Post {
+                context: Some(gettextrs::gettext("En réponse à {}").replace("{}", "Romain Bailly")),
+                parent: Some(Box::new(post(
+                    "Romain Bailly",
+                    "romain.example.social",
+                    "5 h",
+                    "20 nov., 09:31",
+                    "Qui a testé le portail de sélection de fichiers sous Wayland avec un \
+                     lecteur d'écran ?",
+                    9,
+                    3,
+                    22,
+                ))),
+                ..post(
+                    "Pierre Delmas",
+                    "pierre.example.social",
+                    "4 h",
+                    "20 nov., 10:12",
+                    "Oui, avec Orca : tout se lit, sauf l'aperçu des images.",
+                    1,
+                    0,
+                    7,
+                )
+            },
         ],
         Feed::Discover => vec![
             post(

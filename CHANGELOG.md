@@ -38,6 +38,7 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Une réponse affiche au-dessus le post auquel elle répond.
 - Mode démonstration : heures et dates dans la langue de l'interface.
 - Heure sur 12 heures en anglais.
 - « À propos du flux » : description, créateur, et aimer un flux.

@@ -320,6 +320,12 @@ columnsview > .column headerbar {
   font-weight: normal;
 }
 
+/* Post auquel répond la carte, au-dessus de la réponse. */
+.parent-card {
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
 .quote-card:hover {
   background-color: alpha(currentColor, 0.05);
 }
