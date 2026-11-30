@@ -27,6 +27,7 @@ Logiciels et Flathub).
 
 ### Écrire
 
+- Au-delà de 300 caractères, le texte continue tout seul dans un nouveau post du fil.
 - 22 langues proposées pour les posts.
 - Qui peut répondre : plusieurs groupes à la fois, et les membres de vos listes.
 - Vidéo : avancement de l'envoi et de la conversion, limites du compte vérifiées avant l'envoi.

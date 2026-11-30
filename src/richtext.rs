@@ -18,6 +18,21 @@ pub fn grapheme_count(text: &str) -> usize {
     text.graphemes(true).count()
 }
 
+/// Texte trop long pour un post : la partie qui tient dans `max` graphèmes, coupée au dernier
+/// espace pour ne pas couper un mot (sinon à la limite), et la suite. `None` s'il tient.
+pub fn split_overflow(text: &str, max: usize) -> Option<(String, String)> {
+    let cut = text.grapheme_indices(true).nth(max).map(|(i, _)| i)?;
+    let at = text[..cut]
+        .char_indices()
+        .rev()
+        .find(|(_, c)| c.is_whitespace())
+        .map(|(i, _)| i)
+        .filter(|&i| !text[..i].trim().is_empty())
+        .unwrap_or(cut);
+    let (head, tail) = text.split_at(at);
+    Some((head.trim_end().to_owned(), tail.trim_start().to_owned()))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Feature {
     Link(String),
@@ -168,6 +183,25 @@ pub fn markup(text: &str, facets: &[Facet]) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn long_texts_are_split_between_words() {
+        assert_eq!(split_overflow("court", 300), None);
+        assert_eq!(
+            split_overflow("un deux trois", 9),
+            Some(("un deux".to_owned(), "trois".to_owned()))
+        );
+        // Un seul mot trop long : coupé à la limite.
+        assert_eq!(
+            split_overflow("abcdefghij", 4),
+            Some(("abcd".to_owned(), "efghij".to_owned()))
+        );
+        // Les graphèmes ne sont pas coupés.
+        let (head, tail) = split_overflow("éééé ééé", 6).unwrap();
+        assert_eq!((head.as_str(), tail.as_str()), ("éééé", "ééé"));
+        let (head, _) = split_overflow(&"mot ".repeat(100), 300).unwrap();
+        assert!(grapheme_count(&head) <= 300);
+    }
     use super::*;
 
     fn slice(text: &str, facet: &Facet) -> String {

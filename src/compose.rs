@@ -829,8 +829,28 @@ pub fn present(
         text.buffer().connect_changed(move |_| update());
     }
 
+    // Débordement d'un post vers le suivant : défini plus bas, appelé par chaque post.
+    let spill_cell: SpillCell = Rc::default();
+    let watch_overflow = {
+        let spill_cell = spill_cell.clone();
+        move |view: &gtk::TextView| {
+            let (weak, spill_cell) = (view.downgrade(), spill_cell.clone());
+            view.buffer().connect_changed(move |_| {
+                let (weak, spill_cell) = (weak.clone(), spill_cell.clone());
+                // Après le signal : le texte ne se modifie pas pendant sa propre insertion.
+                glib::idle_add_local_once(move || {
+                    let spill = spill_cell.borrow().clone();
+                    if let (Some(view), Some(spill)) = (weak.upgrade(), spill) {
+                        spill(&view);
+                    }
+                });
+            });
+        }
+    };
+
     // Ajouter un post au fil (vide, ou avec le texte d'un brouillon).
     let add_followup: Rc<dyn Fn(&str)> = {
+        let watch_overflow = watch_overflow.clone();
         let (thread_box, add_to_thread, followups, update, author) = (
             thread_box.clone(),
             add_to_thread.clone(),
@@ -942,6 +962,7 @@ pub fn present(
                 let update = update.clone();
                 view.buffer().connect_changed(move |_| update());
             }
+            watch_overflow(&view);
             {
                 let (followups, thread_box, update) =
                     (followups.clone(), thread_box.clone(), update.clone());
@@ -973,6 +994,80 @@ pub fn present(
         let add_followup = add_followup.clone();
         add_to_thread.connect_clicked(move |_| add_followup(""));
     }
+
+    // Au-delà de 300 caractères, la suite passe au début du post suivant du fil (créé au
+    // besoin, dans la limite du fil), et l'écriture continue là. Coupé entre deux mots.
+    let spill: Rc<dyn Fn(&gtk::TextView)> = {
+        let (text, followups, add_followup, spill_cell) = (
+            text.clone(),
+            followups.clone(),
+            add_followup.clone(),
+            spill_cell.clone(),
+        );
+        Rc::new(move |view: &gtk::TextView| {
+            let buffer = view.buffer();
+            let value = buffer
+                .text(&buffer.start_iter(), &buffer.end_iter(), false)
+                .to_string();
+            let Some((head, tail)) = crate::richtext::split_overflow(&value, MAX_GRAPHEMES) else {
+                return;
+            };
+            // Rang, parmi les posts suivants, de celui qui reçoit la suite.
+            let next = if view == &text {
+                0
+            } else {
+                match followups.borrow().iter().position(|f| &f.view == view) {
+                    Some(index) => index + 1,
+                    None => return,
+                }
+            };
+            let following = followups.borrow().get(next).map(|f| f.view.clone());
+            if following.is_none() && followups.borrow().len() >= MAX_FOLLOWUPS {
+                // Fil complet : le compteur reste en rouge.
+                return;
+            }
+            let focused = view.has_focus();
+            buffer.set_text(&head);
+            let target = match following {
+                Some(target) => {
+                    let next_buffer = target.buffer();
+                    let existing = next_buffer
+                        .text(&next_buffer.start_iter(), &next_buffer.end_iter(), false)
+                        .to_string();
+                    next_buffer.set_text(&if existing.trim().is_empty() {
+                        tail.clone()
+                    } else {
+                        format!("{tail} {existing}")
+                    });
+                    target
+                }
+                None => {
+                    add_followup(&tail);
+                    let Some(target) = followups.borrow().last().map(|f| f.view.clone()) else {
+                        return;
+                    };
+                    // Créé avec son texte : il peut déborder à son tour.
+                    let spill = spill_cell.borrow().clone();
+                    let weak = target.downgrade();
+                    glib::idle_add_local_once(move || {
+                        if let (Some(target), Some(spill)) = (weak.upgrade(), spill) {
+                            spill(&target);
+                        }
+                    });
+                    target
+                }
+            };
+            // L'écriture continue juste après le texte déplacé.
+            if focused {
+                target.grab_focus();
+                let target_buffer = target.buffer();
+                let at = target_buffer.iter_at_offset(tail.chars().count() as i32);
+                target_buffer.place_cursor(&at);
+            }
+        })
+    };
+    spill_cell.replace(Some(spill));
+    watch_overflow(&text);
 
     // Brouillons : la liste, et le choix d'un brouillon qui remplit la boîte.
     {
@@ -1538,6 +1633,9 @@ fn thumbnail_frame(picture: &gtk::Picture) -> adw::Clamp {
         .child(&vertical)
         .build()
 }
+
+/// Débordement d'un post vers le suivant, connu une fois la boîte construite.
+type SpillCell = Rc<RefCell<Option<Rc<dyn Fn(&gtk::TextView)>>>>;
 
 /// Post suivant d'un fil, prêt à partir.
 struct ThreadPost {
