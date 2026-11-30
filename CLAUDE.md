@@ -16,7 +16,7 @@ Lire d'abord `docs/design.md` : il décrit les écrans, les widgets à utiliser,
 - Protocole AT : famille `atrium` (`atrium-api`, `bsky-sdk`, `atrium-oauth`), licence MIT, couvre `app.bsky.*` et `chat.bsky.*`.
 - Internationalisation : prévue dès le départ avec gettext (`gettext-rs`). Le français est la langue source des chaînes.
 - Distribution : Flatpak, build Meson qui appelle Cargo.
-- Colonnes sur grand écran : composition manuelle par l'utilisateur, avec Following et Notifications ouverts par défaut.
+- Colonnes sur grand écran : composition manuelle par l'utilisateur, avec Following et Notifications ouverts par défaut. Notifications reste toujours ouverte, à droite.
 - Textes d'interface : vouvoiement.
 
 ## Principes d'interface

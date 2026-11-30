@@ -204,6 +204,8 @@ impl Column {
             .action_name("win.close-column")
             .action_target(&kind.id().to_variant())
             .tooltip_text(gettext("Fermer la colonne"))
+            // Notifications reste toujours ouverte.
+            .visible(kind != ColumnKind::Notifications)
             .build();
         close.update_property(&[gtk::accessible::Property::Label(&gettext(
             "Fermer la colonne",
@@ -239,7 +241,9 @@ impl Column {
             Some(&gettext("Fermer la colonne")),
             Some(&format!("win.close-column::{target}")),
         );
-        menu.append_section(None, &closing);
+        if kind != ColumnKind::Notifications {
+            menu.append_section(None, &closing);
+        }
         let options = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
             .menu_model(&menu)
@@ -411,7 +415,9 @@ impl Column {
     pub fn set_alone(&self, alone: bool) {
         self.title.set_visible(!alone);
         self.switcher.set_visible(alone);
-        self.close.set_visible(!alone && self.options.get_visible());
+        self.close.set_visible(
+            !alone && self.options.get_visible() && self.kind != ColumnKind::Notifications,
+        );
         // Seule (palier compact), la colonne n'a pas la place pour
         // « Actualiser » : il reste dans le menu d'options, et F5.
         self.refresh

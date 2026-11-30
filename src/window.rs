@@ -258,6 +258,16 @@ impl State {
         self.columns.borrow().iter().position(|c| c.kind == kind)
     }
 
+    /// Nombre de colonnes qu'on peut déplacer : toutes sauf Notifications, toujours ouverte et
+    /// toujours la dernière, à droite.
+    fn movable_count(&self) -> usize {
+        self.columns
+            .borrow()
+            .iter()
+            .filter(|c| c.kind != ColumnKind::Notifications)
+            .count()
+    }
+
     /// Un palier étroit ou compact s'applique-t-il ?
     fn narrow(&self) -> bool {
         self.window
@@ -376,6 +386,15 @@ impl State {
             }
             self.columns_view.append_column(&column.root);
             self.columns.borrow_mut().push(column);
+            // Une nouvelle colonne se place avant Notifications, qui reste à droite.
+            let last = self.columns.borrow().len() - 1;
+            if kind != ColumnKind::Notifications
+                && let Some(notifications) = self.column_index(ColumnKind::Notifications)
+            {
+                let column = self.columns.borrow_mut().remove(last);
+                self.columns.borrow_mut().insert(notifications, column);
+                self.columns_view.move_column(last, notifications);
+            }
             self.columns_changed();
             self.load(Target::Home(kind), false);
         }
@@ -383,6 +402,10 @@ impl State {
     }
 
     fn close_column(self: &Rc<Self>, kind: ColumnKind) {
+        // Notifications ne se ferme pas.
+        if kind == ColumnKind::Notifications {
+            return;
+        }
         let Some(index) = self.column_index(kind) else {
             return;
         };
@@ -413,10 +436,13 @@ impl State {
 
     /// Déplace une colonne à l'indice `to`. Elle reste la colonne courante.
     fn move_column_to(self: &Rc<Self>, kind: ColumnKind, to: usize) {
+        if kind == ColumnKind::Notifications {
+            return;
+        }
         let Some(from) = self.column_index(kind) else {
             return;
         };
-        let to = to.min(self.columns.borrow().len() - 1);
+        let to = to.min(self.movable_count().saturating_sub(1));
         if from == to {
             return;
         }
@@ -747,9 +773,14 @@ impl State {
     }
 
     fn columns_changed(self: &Rc<Self>) {
-        let count = self.columns.borrow().len();
+        let movable = self.movable_count();
         for (index, column) in self.columns.borrow().iter().enumerate() {
-            column.set_position(index, count);
+            if column.kind == ColumnKind::Notifications {
+                // Ni à gauche ni à droite : elle reste la dernière.
+                column.set_position(0, 1);
+            } else {
+                column.set_position(index, movable);
+            }
         }
         self.update_window_controls();
         self.columns_menu.remove_all();
@@ -797,7 +828,9 @@ impl State {
                 ColumnKind::Feed(_) | ColumnKind::Custom(_) => None,
             };
             let row = sidebar_row(kind.icon(), &kind.title(), badge);
-            self.make_draggable(&row, kind);
+            if kind != ColumnKind::Notifications {
+                self.make_draggable(&row, kind);
+            }
             self.sidebar_list.append(&row);
             items.push(SidebarItem::Column(kind));
         }
@@ -908,7 +941,8 @@ impl State {
         let over = self.column_index(kind)?;
         let after = y > f64::from(row.height()) / 2.0;
         let to = drop_index(from, over, after)?;
-        Some((dragged, to, after))
+        // Rien ne passe après Notifications.
+        (to < self.movable_count()).then_some((dragged, to, after))
     }
 
     /// Met la sélection de la barre latérale en accord avec ce qui est
@@ -983,6 +1017,11 @@ impl State {
         if self.is_notifications_list(list) {
             self.mark_notifications_seen();
         }
+        self.show_post(post);
+    }
+
+    /// Affiche un post dans la discussion (volet et page empilée), puis charge ses réponses.
+    fn show_post(self: &Rc<Self>, post: Post) {
         self.pane.show(Some(&post));
         self.stacked.show(Some(&post));
         self.shown_uri.replace(post.uri.clone());
@@ -1132,6 +1171,13 @@ impl State {
     fn open_post_page(self: &Rc<Self>, post: Post) {
         let view = Rc::new(ThreadView::new());
         view.set_selector_visible(false);
+        // Une réponse ouverte depuis cette page s'empile par-dessus.
+        let weak = Rc::downgrade(self);
+        view.connect_reply_activated(move |reply| {
+            if let Some(state) = weak.upgrade() {
+                state.open_post_page(reply);
+            }
+        });
         view.show(Some(&post));
         let page = adw::NavigationPage::builder()
             .title(gettext("Discussion"))
@@ -1973,6 +2019,16 @@ pub(crate) fn show_drop_marker(row: &gtk::Widget, after: Option<bool>) {
 }
 
 fn install_actions(window: &adw::ApplicationWindow, state: &Rc<State>) {
+    // Une réponse ouverte depuis la discussion la remplace (comme un post choisi dans une
+    // colonne) ; le post auquel elle répond reste en rappel au-dessus.
+    for view in [&state.pane, &state.stacked] {
+        let weak = Rc::downgrade(state);
+        view.connect_reply_activated(move |reply| {
+            if let Some(state) = weak.upgrade() {
+                state.show_post(reply);
+            }
+        });
+    }
     let weak = Rc::downgrade(state);
     let win = window.downgrade();
     state.logout_action.connect_activate(move |_, _| {
@@ -2554,11 +2610,14 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
     // Colonnes enregistrées (Following et Notifications au premier
     // lancement), la première au premier plan.
     columns_view.append_column(&state.no_columns);
+    // Notifications est toujours ouverte, la dernière.
     let saved: Vec<ColumnKind> = state
         .settings
         .strv("columns")
         .iter()
         .filter_map(|id| ColumnKind::from_id(id))
+        .filter(|kind| *kind != ColumnKind::Notifications)
+        .chain([ColumnKind::Notifications])
         .collect();
     for kind in &saved {
         state.open_column(*kind);

@@ -17,7 +17,7 @@ use chrono::{DateTime, Datelike, FixedOffset, Local, Timelike, Utc};
 use gettextrs::{gettext, ngettext, pgettext};
 
 use crate::auth::Session;
-use crate::data::{Actor, List, Media, Post, Profile, Reply, StrongRef, Topic};
+use crate::data::{Actor, List, Media, Post, Profile, StrongRef, Topic};
 
 /// Fil « Discover » de Bluesky.
 pub const DISCOVER_FEED: &str =
@@ -298,7 +298,7 @@ pub async fn load(
 }
 
 /// Réponses directes à un post.
-pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Reply>, ApiError> {
+pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Post>, ApiError> {
     let api = session.api().await?;
     let output = api
         .api
@@ -318,7 +318,7 @@ pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Reply>, A
     Ok(replies_from_thread(&output.data.thread, Utc::now()))
 }
 
-fn replies_from_thread(thread: &Union<OutputThreadRefs>, now: DateTime<Utc>) -> Vec<Reply> {
+fn replies_from_thread(thread: &Union<OutputThreadRefs>, now: DateTime<Utc>) -> Vec<Post> {
     let Union::Refs(OutputThreadRefs::AppBskyFeedDefsThreadViewPost(thread)) = thread else {
         return Vec::new();
     };
@@ -328,7 +328,7 @@ fn replies_from_thread(thread: &Union<OutputThreadRefs>, now: DateTime<Utc>) -> 
         .flatten()
         .filter_map(|reply| match reply {
             Union::Refs(ThreadViewPostRepliesItem::ThreadViewPost(reply)) => {
-                Some(reply_from_view(&reply.post, now))
+                Some(post_from_view(&reply.post, now))
             }
             _ => None,
         })
@@ -624,20 +624,6 @@ pub fn post_from_feed(item: &FeedViewPost, now: DateTime<Utc>) -> Post {
         (None, None) => None,
     };
     post
-}
-
-fn reply_from_view(post: &PostView, now: DateTime<Utc>) -> Reply {
-    let indexed = parse_datetime(post.indexed_at.as_str());
-    Reply {
-        avatar: post.author.avatar.clone(),
-        name: display_name(&post.author),
-        handle: post.author.handle.as_str().to_owned(),
-        time: indexed.map(|t| relative_time(t, now)).unwrap_or_default(),
-        text: record_text(post),
-        facets: serde_json::to_value(&post.record)
-            .map(|record| crate::richtext::from_record(&record))
-            .unwrap_or_default(),
-    }
 }
 
 /// Posts concernés par des notifications, par lots de 25 (`getPosts`).

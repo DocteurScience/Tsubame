@@ -344,7 +344,7 @@ impl PostList {
 }
 
 /// Rangée d'une carte, avec une description pour les lecteurs d'écran.
-fn post_row(post: &Post) -> gtk::ListBoxRow {
+pub(crate) fn post_row(post: &Post) -> gtk::ListBoxRow {
     let row = gtk::ListBoxRow::builder()
         .child(&card::post_card(post))
         .build();

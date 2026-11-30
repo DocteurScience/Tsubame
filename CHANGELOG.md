@@ -38,6 +38,8 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Répondre à une réponse : dans la discussion, les réponses ont leurs boutons, et un clic en ouvre une avec ses propres réponses.
+- La colonne Notifications reste toujours ouverte, à droite.
 - Vidéo illisible : la raison s'affiche. Le Snap contient les greffons GStreamer des vidéos de Bluesky (HLS, H.264).
 - Une réponse affiche au-dessus le post auquel elle répond.
 - Mode démonstration : heures et dates dans la langue de l'interface.

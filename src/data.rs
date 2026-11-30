@@ -47,7 +47,8 @@ pub struct Post {
     pub replies: u32,
     pub reposts: u32,
     pub likes: u32,
-    pub thread: Vec<Reply>,
+    /// Réponses des posts de démonstration (les vraies sont chargées à l'ouverture).
+    pub thread: Vec<Post>,
     /// Notification pas encore vue.
     pub unread: bool,
     /// Étiquettes de contenu du post et de son auteur (« graphic-media »,
@@ -329,16 +330,6 @@ impl Media {
     }
 }
 
-#[derive(Debug, Clone)]
-pub struct Reply {
-    pub avatar: Option<String>,
-    pub name: String,
-    pub handle: String,
-    pub time: String,
-    pub text: String,
-    pub facets: Vec<crate::richtext::Facet>,
-}
-
 #[allow(clippy::too_many_arguments)]
 fn post(
     name: &'static str,
@@ -383,20 +374,8 @@ fn post(
     }
 }
 
-fn reply(
-    name: &'static str,
-    handle: &'static str,
-    time: &'static str,
-    text: &'static str,
-) -> Reply {
-    Reply {
-        avatar: None,
-        name: name.into(),
-        handle: handle.into(),
-        time: demo_moment(time, "").0,
-        text: text.into(),
-        facets: crate::richtext::detect(text),
-    }
+fn reply(name: &'static str, handle: &'static str, time: &'static str, text: &'static str) -> Post {
+    post(name, handle, time, "", text, 0, 0, 0)
 }
 
 /// Instant de référence des données de démonstration : le 20 novembre 2026 à 14:59, heure locale.

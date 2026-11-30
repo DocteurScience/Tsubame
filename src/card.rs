@@ -5,7 +5,7 @@ use adw::prelude::*;
 use gettextrs::{gettext, ngettext, pgettext};
 use gtk::{gio, glib};
 
-use crate::data::{Image, Link, Media, Post, Reply};
+use crate::data::{Image, Link, Media, Post};
 use crate::images;
 use crate::interactions::{self, Interaction, Interactions, Toggle};
 use std::rc::Rc;
@@ -1255,20 +1255,6 @@ fn embedded_card(quoted: &Post, kind: Embedded) -> gtk::Widget {
     button.upcast()
 }
 
-/// Carte d'une réponse dans le volet de discussion.
-pub fn reply_card(reply: &Reply) -> gtk::Box {
-    let (card, body) = card_frame(
-        AVATAR_SIZE,
-        &reply.name,
-        &reply.handle,
-        reply.avatar.as_deref(),
-    );
-    card.set_tooltip_text(Some(&format!("@{}", reply.handle)));
-    body.append(&meta(&reply.name, &reply.handle, &reply.time));
-    body.append(&rich_text(&reply.text, &reply.facets, &[]));
-    card
-}
-
 /// Bouton d'action du post ouvert : icône et texte.
 fn action_button(icon: &str, text: String) -> gtk::Button {
     gtk::Button::builder()
@@ -1349,9 +1335,17 @@ pub fn post_detail(post: &Post) -> gtk::Box {
     );
     card.add_css_class("post-detail");
 
+    // Réponse ouverte depuis la discussion : le post auquel elle répond, en rappel.
+    if let Some(parent) = &post.parent {
+        body.append(&embedded_card(parent, Embedded::Parent));
+    }
     body.append(&label(&post.name, &["title-4"]));
     body.append(&label(
-        &format!("@{} · {}", post.handle, post.date),
+        &if post.date.is_empty() {
+            format!("@{}", post.handle)
+        } else {
+            format!("@{} · {}", post.handle, post.date)
+        },
         &["dim-label", "caption"],
     ));
     body.append(&post_text(post, &["post-detail-text"]));

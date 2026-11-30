@@ -52,7 +52,7 @@ pub struct Interactions {
 pub fn key(post: &Post) -> String {
     post.uri
         .clone()
-        .unwrap_or_else(|| format!("demo:{}:{}", post.handle, post.date))
+        .unwrap_or_else(|| format!("demo:{}:{}:{}", post.handle, post.date, post.text))
 }
 
 fn toggles(post: &Post) -> (Toggle, Toggle, Toggle) {
