@@ -377,3 +377,12 @@ columnsview > .column headerbar {
   color: @accent_fg_color;
   background-color: @accent_bg_color;
 }
+
+/* Boutons du post ouvert : seul le bouton se surligne au survol, pas la case du FlowBox,
+   plus large que lui. */
+.post-actions > flowboxchild,
+.post-actions > flowboxchild:hover,
+.post-actions > flowboxchild:active {
+  padding: 0;
+  background: none;
+}

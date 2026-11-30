@@ -1366,6 +1366,7 @@ pub fn post_detail(post: &Post) -> gtk::Box {
         .row_spacing(6)
         .max_children_per_line(4)
         .margin_top(8)
+        .css_classes(["post-actions"])
         .build();
     let entry = interactions::register(post);
     body.append(&people_links(&entry));
