@@ -29,7 +29,9 @@ pub const COLUMN_MAX_WIDTH: i32 = 480;
 pub const PANE_MIN_WIDTH: i32 = 440;
 /// Hauteur minimale des colonnes et du volet quand il est en dessous.
 const BELOW_MIN_HEIGHT: i32 = 240;
-const SPACING: i32 = 12;
+/// Marge autour des colonnes et entre elles : aucune. Les colonnes sont des volets à plat,
+/// séparés par un trait (comme la barre latérale et le contenu), selon la HIG.
+const SPACING: i32 = 0;
 
 /// Disposition des colonnes et du volet de discussion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -444,7 +446,7 @@ mod tests {
         // Les colonnes, plus nombreuses sans volet à droite, s'arrêtent
         // au-dessus du séparateur.
         assert_eq!(p.visible, 0..4);
-        assert!(p.columns.iter().all(|c| c.y + c.height < separator.y));
+        assert!(p.columns.iter().all(|c| c.y + c.height <= separator.y));
     }
 
     #[test]

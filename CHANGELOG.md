@@ -39,6 +39,7 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Colonnes à plat, séparées par un trait, au lieu de cadres arrondis.
 - Discussion : toute la chaîne des posts parents, jusqu'au post d'origine, au-dessus du post ouvert.
 - Discussion : les réponses des réponses se déplient sous chacune, décalées vers la droite.
 - Répondre à une réponse : dans la discussion, les réponses ont leurs boutons, et un clic en ouvre une avec ses propres réponses.

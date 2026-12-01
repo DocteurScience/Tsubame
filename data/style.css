@@ -61,16 +61,10 @@
   background-color: @accent_bg_color;
 }
 
-/* Colonne de cartes à côté d'autres colonnes (voir columns.rs). */
-columnsview > .column {
-  border-radius: 12px;
-  border: 1px solid @borders;
-  background-color: mix(@window_bg_color, @view_bg_color, 0.5);
-}
-
-columnsview > .column headerbar {
-  background: none;
-  box-shadow: none;
+/* Colonnes de cartes côte à côte (voir columns.rs) : des volets à plat, sur toute la hauteur,
+   séparés par un trait, comme la barre latérale et le contenu. */
+columnsview > .column + .column {
+  border-left: 1px solid @borders;
 }
 
 .add-column {
