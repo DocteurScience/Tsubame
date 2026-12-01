@@ -1,4 +1,5 @@
-//! Vue d'une discussion : le post ouvert en grand, puis ses réponses.
+//! Vue d'une discussion : les posts parents (jusqu'au post d'origine), le post ouvert en
+//! grand, puis ses réponses.
 //!
 //! La fenêtre en crée deux : une dans le volet à côté des colonnes, une dans
 //! la page empilée (paliers étroits, volet masqué). Les deux montrent le même
@@ -9,6 +10,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gettextrs::{gettext, ngettext};
+use gtk::glib;
 
 use crate::data::Post;
 
@@ -20,7 +22,12 @@ pub struct ThreadView {
     header: adw::HeaderBar,
     selector: gtk::Box,
     stack: gtk::Stack,
+    scroll: gtk::ScrolledWindow,
     content: gtk::Box,
+    /// Posts parents, du post d'origine au post auquel répond le post ouvert.
+    ancestors: gtk::Box,
+    /// Carte du post ouvert.
+    detail: RefCell<Option<gtk::Box>>,
     replies: gtk::Box,
     /// Le post ouvert.
     current: Rc<RefCell<Option<Post>>>,
@@ -99,7 +106,13 @@ impl ThreadView {
             header,
             selector,
             stack,
+            scroll,
             content,
+            ancestors: gtk::Box::builder()
+                .orientation(gtk::Orientation::Vertical)
+                .spacing(6)
+                .build(),
+            detail: RefCell::default(),
             replies: gtk::Box::builder()
                 .orientation(gtk::Orientation::Vertical)
                 .spacing(12)
@@ -136,7 +149,19 @@ impl ThreadView {
             self.content.remove(&child);
         }
         self.current.replace(Some(post.clone()));
-        self.content.append(&crate::card::post_detail(post));
+        // Le post auquel il répond, connu tout de suite, en attendant toute la chaîne. Pour un
+        // vrai post, la chaîne s'affiche au-dessus, au lieu du rappel dans la carte.
+        self.content.append(&self.ancestors);
+        let mut shown = post.clone();
+        if post.uri.is_some() {
+            let parent = shown.parent.take();
+            self.set_ancestors(parent.as_deref().map(std::slice::from_ref).unwrap_or(&[]));
+        } else {
+            self.set_ancestors(&[]);
+        }
+        let detail = crate::card::post_detail(&shown);
+        self.content.append(&detail);
+        self.detail.replace(Some(detail));
         self.content.append(&self.replies);
         if post.uri.is_some() {
             self.set_replies(None);
@@ -144,6 +169,73 @@ impl ThreadView {
             self.set_replies(Some(Ok(&post.thread)));
         }
         self.stack.set_visible_child_name("thread");
+    }
+
+    /// La discussion chargée : les parents au-dessus, les réponses dessous, ou l'erreur.
+    pub fn set_thread(&self, thread: &Result<crate::api::Thread, crate::api::ApiError>) {
+        match thread {
+            Ok(thread) => {
+                let added = !thread.ancestors.is_empty();
+                self.set_ancestors(&thread.ancestors);
+                self.set_replies(Some(Ok(&thread.replies)));
+                if added {
+                    self.scroll_to_detail();
+                }
+            }
+            Err(error) => self.set_replies(Some(Err(&error.message))),
+        }
+    }
+
+    /// Posts parents, du plus ancien au plus récent. Un clic en ouvre un.
+    fn set_ancestors(&self, ancestors: &[Post]) {
+        while let Some(child) = self.ancestors.first_child() {
+            self.ancestors.remove(&child);
+        }
+        self.ancestors.set_visible(!ancestors.is_empty());
+        let mut parent: Option<Post> = None;
+        for ancestor in ancestors {
+            let list = gtk::ListBox::builder()
+                .selection_mode(gtk::SelectionMode::None)
+                .css_classes(["post-list", "thread-ancestor"])
+                .build();
+            list.append(&crate::post_list::post_row(&summary(ancestor.clone())));
+            let (post, above, open) = (ancestor.clone(), parent.clone(), self.open_reply.clone());
+            list.connect_row_activated(move |_, _| {
+                let open = open.borrow().clone();
+                if let Some(open) = open {
+                    let mut post = summary(post.clone());
+                    post.parent = above.clone().map(Box::new);
+                    open(post);
+                }
+            });
+            self.ancestors.append(&list);
+            parent = Some(summary(ancestor.clone()));
+        }
+    }
+
+    /// Fait défiler jusqu'au post ouvert, une fois les parents placés au-dessus.
+    fn scroll_to_detail(&self) {
+        let (scroll, detail, content) = (
+            self.scroll.downgrade(),
+            self.detail.borrow().as_ref().map(|d| d.downgrade()),
+            self.content.downgrade(),
+        );
+        glib::idle_add_local_once(move || {
+            let (Some(scroll), Some(detail), Some(content)) = (
+                scroll.upgrade(),
+                detail.and_then(|d| d.upgrade()),
+                content.upgrade(),
+            ) else {
+                return;
+            };
+            if let Some(point) =
+                detail.compute_point(&content, &gtk::graphene::Point::new(0.0, 0.0))
+            {
+                scroll
+                    .vadjustment()
+                    .set_value(f64::from(point.y()).max(0.0));
+            }
+        });
     }
 
     /// Réponses : `None` pendant le chargement, sinon la liste ou l'erreur.

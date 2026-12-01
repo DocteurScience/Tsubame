@@ -1036,7 +1036,7 @@ impl State {
         let Some(session) = self.session.borrow().clone() else {
             return;
         };
-        let task = runtime().spawn(api::replies(session, uri.clone()));
+        let task = runtime().spawn(api::thread(session, uri.clone()));
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let result = task.await;
@@ -1056,12 +1056,7 @@ impl State {
                 return;
             }
             for view in [&state.pane, &state.stacked] {
-                view.set_replies(Some(
-                    result
-                        .as_ref()
-                        .map(Vec::as_slice)
-                        .map_err(|e| e.message.as_str()),
-                ));
+                view.set_thread(&result);
             }
         });
     }
@@ -1191,7 +1186,7 @@ impl State {
         let (Some(uri), Some(session)) = (post.uri, self.session.borrow().clone()) else {
             return;
         };
-        let task = runtime().spawn(api::replies(session, uri));
+        let task = runtime().spawn(api::thread(session, uri));
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let result = task.await.unwrap_or_else(|_| {
@@ -1207,12 +1202,7 @@ impl State {
                 }
                 return;
             }
-            view.set_replies(Some(
-                result
-                    .as_ref()
-                    .map(Vec::as_slice)
-                    .map_err(|e| e.message.as_str()),
-            ));
+            view.set_thread(&result);
         });
     }
 

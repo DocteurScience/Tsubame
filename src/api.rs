@@ -301,8 +301,20 @@ pub async fn load(
 /// voir la suite.
 const THREAD_DEPTH: u16 = 6;
 
-/// Réponses à un post, avec leurs propres réponses (dans `thread`), sur `THREAD_DEPTH` niveaux.
-pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Post>, ApiError> {
+/// Posts parents chargés au-dessus d'un post ouvert, jusqu'au post d'origine.
+const THREAD_PARENTS: u16 = 30;
+
+/// Discussion autour d'un post : ses parents, du post d'origine au post auquel il répond, et
+/// ses réponses (avec les leurs, dans `thread`).
+#[derive(Debug, Clone, Default)]
+pub struct Thread {
+    pub ancestors: Vec<Post>,
+    pub replies: Vec<Post>,
+}
+
+/// Réponses à un post, avec leurs propres réponses (dans `thread`), sur `THREAD_DEPTH` niveaux,
+/// et ses parents jusqu'au post d'origine.
+pub async fn thread(session: Arc<Session>, uri: String) -> Result<Thread, ApiError> {
     let api = session.api().await?;
     let output = api
         .api
@@ -312,14 +324,35 @@ pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Post>, Ap
         .get_post_thread(
             atrium_api::app::bsky::feed::get_post_thread::ParametersData {
                 depth: THREAD_DEPTH.try_into().ok(),
-                parent_height: 0.try_into().ok(),
+                parent_height: THREAD_PARENTS.try_into().ok(),
                 uri,
             }
             .into(),
         )
         .await
         .map_err(request_failed)?;
-    Ok(replies_from_thread(&output.data.thread, Utc::now()))
+    let now = Utc::now();
+    Ok(Thread {
+        ancestors: ancestors_from_thread(&output.data.thread, now),
+        replies: replies_from_thread(&output.data.thread, now),
+    })
+}
+
+/// Parents d'un post, du post d'origine au post auquel il répond. Un parent supprimé ou
+/// bloqué arrête la chaîne.
+fn ancestors_from_thread(thread: &Union<OutputThreadRefs>, now: DateTime<Utc>) -> Vec<Post> {
+    use atrium_api::app::bsky::feed::defs::ThreadViewPostParentRefs;
+    let Union::Refs(OutputThreadRefs::AppBskyFeedDefsThreadViewPost(thread)) = thread else {
+        return Vec::new();
+    };
+    let mut ancestors = Vec::new();
+    let mut parent = thread.parent.as_ref();
+    while let Some(Union::Refs(ThreadViewPostParentRefs::ThreadViewPost(node))) = parent {
+        ancestors.push(post_from_view(&node.post, now));
+        parent = node.parent.as_ref();
+    }
+    ancestors.reverse();
+    ancestors
 }
 
 fn replies_from_thread(thread: &Union<OutputThreadRefs>, now: DateTime<Utc>) -> Vec<Post> {
@@ -2726,6 +2759,29 @@ mod tests {
         assert_eq!(post.avatar, None);
         assert_eq!((post.replies, post.reposts, post.likes), (0, 0, 0));
         assert_eq!(post.context, None);
+    }
+
+    #[test]
+    fn thread_parents_go_from_the_original_post() {
+        let view = |id: &str, name: &str| {
+            format!(
+                r#"{{"uri": "at://did:plc:{id}/app.bsky.feed.post/{id}", "cid": "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm", "author": {{"did": "did:plc:{id}", "handle": "{id}.example.social", "displayName": "{name}"}}, "record": {{"$type": "app.bsky.feed.post", "text": "{name}", "createdAt": "2026-11-20T14:31:00.000Z"}}, "indexedAt": "2026-11-20T14:32:00.000Z"}}"#
+            )
+        };
+        let json = format!(
+            r#"{{"$type": "app.bsky.feed.defs#threadViewPost", "post": {reply},
+                "parent": {{"$type": "app.bsky.feed.defs#threadViewPost", "post": {parent},
+                    "parent": {{"$type": "app.bsky.feed.defs#threadViewPost", "post": {root}}}}}}}"#,
+            reply = view("c", "Réponse"),
+            parent = view("b", "Parent"),
+            root = view("a", "Origine"),
+        );
+        let thread: Union<OutputThreadRefs> = serde_json::from_str(&json).unwrap();
+        let names: Vec<String> = ancestors_from_thread(&thread, now())
+            .into_iter()
+            .map(|post| post.name)
+            .collect();
+        assert_eq!(names, ["Origine", "Parent"]);
     }
 
     #[test]

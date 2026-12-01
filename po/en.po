@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tsubame\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 09:47+0000\n"
+"POT-Creation-Date: 2026-12-01 10:20+0000\n"
 "PO-Revision-Date: 2026-11-22\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -23,8 +23,7 @@ msgstr "Tsubame"
 msgid "Client Bluesky pour GNOME"
 msgstr "Bluesky client for GNOME"
 
-#. Traducteurs : mots-clés séparés par des points-virgules, sans traduire «
-#. Tsubame ».
+#. Traducteurs : mots-clés séparés par des points-virgules, sans traduire « Tsubame ».
 #: data/io.github.DocteurScience.Tsubame.desktop.in:6
 msgid "Bluesky;réseau social;AT Protocol;microblog;"
 msgstr "Bluesky;social network;AT Protocol;microblog;"
@@ -34,8 +33,8 @@ msgid ""
 "Tsubame est un client Bluesky natif pour le bureau GNOME. Les posts "
 "s’affichent en cartes et la discussion s’ouvre dans un volet à côté du fil."
 msgstr ""
-"Tsubame is a native Bluesky client for the GNOME desktop. Posts are shown as"
-" cards and the conversation opens in a pane next to the feed."
+"Tsubame is a native Bluesky client for the GNOME desktop. Posts are shown as "
+"cards and the conversation opens in a pane next to the feed."
 
 #: data/io.github.DocteurScience.Tsubame.metainfo.xml.in:16
 msgid "DocteurScience"
@@ -94,8 +93,8 @@ msgstr "This handle is not valid."
 #: src/preferences.rs:976 src/profile.rs:1019 src/profile.rs:1138
 #: src/profile.rs:1186 src/profile.rs:1241 src/report.rs:314
 #: src/starter_packs.rs:587 src/starter_packs.rs:641 src/starter_packs.rs:694
-#: src/starter_packs.rs:749 src/starter_packs.rs:788 src/window.rs:1304
-#: src/window.rs:1372 src/window.rs:1449 src/window.rs:1550 src/window.rs:1931
+#: src/starter_packs.rs:749 src/starter_packs.rs:788 src/window.rs:1294
+#: src/window.rs:1362 src/window.rs:1439 src/window.rs:1540 src/window.rs:1921
 msgid "Requête interrompue."
 msgstr "Request interrupted."
 
@@ -123,8 +122,8 @@ msgstr "New handle"
 #: src/account.rs:158 src/compose.rs:281 src/compose.rs:2159
 #: src/edit_profile.rs:234 src/lists.rs:429 src/lists.rs:726 src/lists.rs:1069
 #: src/login.rs:160 src/messages.rs:910 src/profile.rs:1312 src/report.rs:185
-#: src/starter_packs.rs:768 src/window.rs:697 src/window.rs:1355
-#: src/window.rs:1530
+#: src/starter_packs.rs:768 src/window.rs:697 src/window.rs:1345
+#: src/window.rs:1520
 msgid "Annuler"
 msgstr "Cancel"
 
@@ -171,8 +170,8 @@ msgstr "Password “{}”"
 
 #: src/account.rs:316
 msgid ""
-"Notez-le maintenant : il ne sera plus montré. Il donne accès à votre compte,"
-" gardez-le pour vous."
+"Notez-le maintenant : il ne sera plus montré. Il donne accès à votre compte, "
+"gardez-le pour vous."
 msgstr ""
 "Write it down now: it will not be shown again. It gives access to your "
 "account, keep it to yourself."
@@ -189,295 +188,295 @@ msgstr "Close"
 msgid "Bluesky n'a pas répondu : {}"
 msgstr "Bluesky did not respond: {}"
 
-#: src/api.rs:563
+#: src/api.rs:596
 msgid "Le post cité a été supprimé."
 msgstr "The quoted post was deleted."
 
-#: src/api.rs:566
+#: src/api.rs:599
 msgid "Le post cité n'est pas visible : un blocage l'empêche."
 msgstr "The quoted post is not visible: a block prevents it."
 
-#: src/api.rs:569
+#: src/api.rs:602
 msgid "Son auteur a retiré la citation de ce post."
 msgstr "Its author detached the quote from this post."
 
-#: src/api.rs:635
+#: src/api.rs:668
 msgid "Épinglé"
 msgstr "Pinned"
 
-#: src/api.rs:636
+#: src/api.rs:669
 msgid "{} a reposté"
 msgstr "{} reposted"
 
-#: src/api.rs:637 src/compose.rs:339 src/data.rs:607
+#: src/api.rs:670 src/compose.rs:339 src/data.rs:607
 msgid "En réponse à {}"
 msgstr "Replying to {}"
 
-#: src/api.rs:676
+#: src/api.rs:709
 msgid "Ce post n'est plus disponible."
 msgstr "This post is no longer available."
 
-#: src/api.rs:737
+#: src/api.rs:770
 msgid "{name} et {n} autre ont aimé votre post"
 msgid_plural "{name} et {n} autres ont aimé votre post"
 msgstr[0] "{name} and {n} other liked your post"
 msgstr[1] "{name} and {n} others liked your post"
 
-#: src/api.rs:742
+#: src/api.rs:775
 msgid "{name} et {n} autre ont reposté votre post"
 msgid_plural "{name} et {n} autres ont reposté votre post"
 msgstr[0] "{name} and {n} other reposted your post"
 msgstr[1] "{name} and {n} others reposted your post"
 
-#: src/api.rs:747
+#: src/api.rs:780
 msgid "{name} et {n} autre ont aimé votre repost"
 msgid_plural "{name} et {n} autres ont aimé votre repost"
 msgstr[0] "{name} and {n} other liked your repost"
 msgstr[1] "{name} and {n} others liked your repost"
 
-#: src/api.rs:752
+#: src/api.rs:785
 msgid "{name} et {n} autre ont reposté votre repost"
 msgid_plural "{name} et {n} autres ont reposté votre repost"
 msgstr[0] "{name} and {n} other reposted your repost"
 msgstr[1] "{name} and {n} others reposted your repost"
 
-#: src/api.rs:757
+#: src/api.rs:790
 msgid "{name} et {n} autre vous suivent"
 msgid_plural "{name} et {n} autres vous suivent"
 msgstr[0] "{name} and {n} other followed you"
 msgstr[1] "{name} and {n} others followed you"
 
-#: src/api.rs:866
+#: src/api.rs:899
 msgid "a aimé votre post"
 msgstr "liked your post"
 
-#: src/api.rs:867
+#: src/api.rs:900
 msgid "a reposté votre post"
 msgstr "reposted your post"
 
-#: src/api.rs:868
+#: src/api.rs:901
 msgid "vous suit"
 msgstr "followed you"
 
-#: src/api.rs:869 src/data.rs:727
+#: src/api.rs:902 src/data.rs:727
 msgid "vous a mentionné"
 msgstr "mentioned you"
 
-#: src/api.rs:870 src/data.rs:726
+#: src/api.rs:903 src/data.rs:726
 msgid "a répondu à votre post"
 msgstr "replied to your post"
 
-#: src/api.rs:871 src/data.rs:728
+#: src/api.rs:904 src/data.rs:728
 msgid "a cité votre post"
 msgstr "quoted your post"
 
-#: src/api.rs:872
+#: src/api.rs:905
 msgid "a aimé votre repost"
 msgstr "liked your repost"
 
-#: src/api.rs:873
+#: src/api.rs:906
 msgid "a reposté votre repost"
 msgstr "reposted your repost"
 
-#: src/api.rs:874
+#: src/api.rs:907
 msgid "a rejoint Bluesky avec votre starter pack"
 msgstr "joined Bluesky with your starter pack"
 
-#: src/api.rs:1217 src/feeds.rs:266 src/moderation.rs:754 src/report.rs:158
+#: src/api.rs:1250 src/feeds.rs:266 src/moderation.rs:754 src/report.rs:158
 msgid "Ce compte n'existe pas."
 msgstr "This account does not exist."
 
-#: src/api.rs:1453
+#: src/api.rs:1486
 msgid "Abonnés"
 msgstr "Followers"
 
-#: src/api.rs:1454
+#: src/api.rs:1487
 msgid "Abonnements"
 msgstr "Following"
 
-#: src/api.rs:1455
+#: src/api.rs:1488
 msgctxt "comptes qui ont aimé un post"
 msgid "J'aime"
 msgstr "Likes"
 
-#: src/api.rs:1456
+#: src/api.rs:1489
 msgid "Reposts"
 msgstr "Reposts"
 
-#: src/api.rs:1457
+#: src/api.rs:1490
 msgid "Abonnés que vous connaissez"
 msgstr "Followers you know"
 
-#: src/api.rs:1463
+#: src/api.rs:1496
 msgid "Aucun abonné pour l'instant."
 msgstr "No followers yet."
 
-#: src/api.rs:1464
+#: src/api.rs:1497
 msgid "Aucun abonnement pour l'instant."
 msgstr "Not following anyone yet."
 
-#: src/api.rs:1465
+#: src/api.rs:1498
 msgid "Personne n'a encore aimé ce post."
 msgstr "No one has liked this post yet."
 
-#: src/api.rs:1466
+#: src/api.rs:1499
 msgid "Personne n'a encore reposté ce post."
 msgstr "No one has reposted this post yet."
 
-#: src/api.rs:1467
+#: src/api.rs:1500
 msgid "Aucun compte que vous suivez ne suit ce compte."
 msgstr "No account you follow follows this account."
 
-#: src/api.rs:1600
+#: src/api.rs:1633
 msgid "Ce post ne peut pas être modifié."
 msgstr "This post cannot be changed."
 
-#: src/api.rs:1804 src/compose.rs:528 src/preferences.rs:895
+#: src/api.rs:1837 src/compose.rs:528 src/preferences.rs:895
 msgid "Tout le monde"
 msgstr "Everyone"
 
-#: src/api.rs:1808 src/compose.rs:530 src/preferences.rs:896
+#: src/api.rs:1841 src/compose.rs:530 src/preferences.rs:896
 msgid "Comptes que vous suivez"
 msgstr "Accounts you follow"
 
-#: src/api.rs:1811 src/compose.rs:533
+#: src/api.rs:1844 src/compose.rs:533
 msgid "Vos abonnés"
 msgstr "Your followers"
 
-#: src/api.rs:1814 src/compose.rs:534
+#: src/api.rs:1847 src/compose.rs:534
 msgid "Comptes mentionnés"
 msgstr "Mentioned accounts"
 
-#: src/api.rs:1817 src/compose.rs:535
+#: src/api.rs:1850 src/compose.rs:535
 msgid "Personne"
 msgstr "No one"
 
-#: src/api.rs:1819
+#: src/api.rs:1852
 msgid "Une liste"
 msgstr "One list"
 
-#: src/api.rs:1820
+#: src/api.rs:1853
 msgid "Réponses limitées"
 msgstr "Limited replies"
 
-#: src/api.rs:1935
+#: src/api.rs:1968
 msgid "Ce fichier n'est pas un fichier de sous-titres WebVTT (.vtt)."
 msgstr "This file is not a WebVTT caption file (.vtt)."
 
-#: src/api.rs:1939
+#: src/api.rs:1972
 msgid "Ce fichier de sous-titres dépasse 20 ko."
 msgstr "This caption file is larger than 20 KB."
 
-#: src/api.rs:1964
+#: src/api.rs:1997
 msgid "Les sous-titres n'ont pas pu être envoyés : {}"
 msgstr "The captions could not be uploaded: {}"
 
-#: src/api.rs:2179 src/edit_profile.rs:198 src/lists.rs:95
+#: src/api.rs:2212 src/edit_profile.rs:198 src/lists.rs:95
 msgid "Une image n'a pas pu être envoyée : {}"
 msgstr "An image could not be uploaded: {}"
 
-#: src/api.rs:2300
+#: src/api.rs:2333
 msgid "La vidéo n'a pas pu être envoyée."
 msgstr "The video could not be uploaded."
 
-#: src/api.rs:2374
+#: src/api.rs:2407
 msgid "La vidéo a été refusée : {}"
 msgstr "The video was rejected: {}"
 
-#: src/api.rs:2375
+#: src/api.rs:2408
 msgid "La vidéo n'a pas pu être convertie."
 msgstr "The video could not be processed."
 
-#: src/api.rs:2394
+#: src/api.rs:2427
 msgid "La conversion de la vidéo prend trop de temps."
 msgstr "Processing the video is taking too long."
 
-#: src/api.rs:2445
+#: src/api.rs:2478
 msgid "Vous ne pouvez plus envoyer de vidéo aujourd'hui."
 msgstr "You cannot upload more videos today."
 
-#: src/api.rs:2460
+#: src/api.rs:2493
 msgid "janv."
 msgstr "Jan"
 
-#: src/api.rs:2461
+#: src/api.rs:2494
 msgid "févr."
 msgstr "Feb"
 
-#: src/api.rs:2462
+#: src/api.rs:2495
 msgid "mars"
 msgstr "Mar"
 
-#: src/api.rs:2463
+#: src/api.rs:2496
 msgid "avr."
 msgstr "Apr"
 
-#: src/api.rs:2464
+#: src/api.rs:2497
 msgid "mai"
 msgstr "May"
 
-#: src/api.rs:2465
+#: src/api.rs:2498
 msgid "juin"
 msgstr "Jun"
 
-#: src/api.rs:2466
+#: src/api.rs:2499
 msgid "juil."
 msgstr "Jul"
 
-#: src/api.rs:2467
+#: src/api.rs:2500
 msgid "août"
 msgstr "Aug"
 
-#: src/api.rs:2468
+#: src/api.rs:2501
 msgid "sept."
 msgstr "Sep"
 
-#: src/api.rs:2469
+#: src/api.rs:2502
 msgid "oct."
 msgstr "Oct"
 
-#: src/api.rs:2470
+#: src/api.rs:2503
 msgid "nov."
 msgstr "Nov"
 
-#: src/api.rs:2471
+#: src/api.rs:2504
 msgid "déc."
 msgstr "Dec"
 
-#: src/api.rs:2481
+#: src/api.rs:2514
 msgid "à l'instant"
 msgstr "now"
 
-#: src/api.rs:2483
+#: src/api.rs:2516
 msgid "{} min"
 msgstr "{} min"
 
-#: src/api.rs:2485
+#: src/api.rs:2518
 msgid "{} h"
 msgstr "{} h"
 
-#: src/api.rs:2488
+#: src/api.rs:2521
 msgid "{} j"
 msgid_plural "{} j"
 msgstr[0] "{} d"
 msgstr[1] "{} d"
 
-#: src/api.rs:2495
+#: src/api.rs:2528
 msgctxt "jour, mois abrégé et année"
 msgid "{day} {month} {year}"
 msgstr "{month} {day}, {year}"
 
-#: src/api.rs:2506
+#: src/api.rs:2539
 msgctxt "date et heure d'un post"
 msgid "{day} {month} {year}, {time}"
 msgstr "{month} {day}, {year}, {time}"
 
-#: src/api.rs:2516
+#: src/api.rs:2549
 msgctxt "horloge : 24 ou 12 heures"
 msgid "24"
 msgstr "12"
 
-#: src/api.rs:2534
+#: src/api.rs:2567
 msgctxt "jour et mois abrégé"
 msgid "{day} {month}"
 msgstr "{month} {day}"
@@ -510,8 +509,8 @@ msgstr "Your session has expired. Please sign in again."
 
 #: src/auth/mod.rs:68
 msgid ""
-"Impossible de trouver ce compte. Vérifiez l'identifiant et votre connexion à"
-" Internet."
+"Impossible de trouver ce compte. Vérifiez l'identifiant et votre connexion à "
+"Internet."
 msgstr ""
 "Could not find this account. Check the handle and your Internet connection."
 
@@ -802,7 +801,7 @@ msgstr ""
 msgid "Linux et libre"
 msgstr "Linux and free software"
 
-#: src/column.rs:113 src/preferences.rs:184 src/window.rs:2318
+#: src/column.rs:113 src/preferences.rs:184 src/window.rs:2308
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -884,8 +883,8 @@ msgctxt "titre de la boîte de rédaction"
 msgid "Citer"
 msgstr "Quote"
 
-#: src/compose.rs:274 src/window.rs:2362 src/window.rs:2365 src/window.rs:2411
-#: src/window.rs:2414
+#: src/compose.rs:274 src/window.rs:2352 src/window.rs:2355 src/window.rs:2401
+#: src/window.rs:2404
 msgid "Nouveau post"
 msgstr "New post"
 
@@ -1157,8 +1156,7 @@ msgid ""
 msgstr "Describe what the video shows for people who cannot see it."
 
 #: src/compose.rs:2201
-msgid ""
-"Décrivez ce que montre l'image pour les personnes qui ne la voient pas."
+msgid "Décrivez ce que montre l'image pour les personnes qui ne la voient pas."
 msgstr "Describe what the image shows for people who cannot see it."
 
 #: src/desktop.rs:16
@@ -1299,8 +1297,7 @@ msgstr "Search posts, people, feeds…"
 msgid "Rechercher"
 msgstr "Search"
 
-#. Sans recherche : onglets « Pour vous », « Tendances », « Flux », « Starter
-#. packs »,
+#. Sans recherche : onglets « Pour vous », « Tendances », « Flux », « Starter packs »,
 #. « Personnes » (maquette).
 #: src/explore.rs:340 src/explore.rs:344
 msgid "Sujets du moment"
@@ -1373,14 +1370,13 @@ msgid "Aucun flux ne correspond à cette recherche."
 msgstr "No feeds match this search."
 
 #: src/explore.rs:659 src/explore.rs:750 src/explore.rs:778 src/explore.rs:788
-#: src/explore.rs:797 src/explore.rs:904 src/explore.rs:929
-#: src/feed_page.rs:94 src/feed_page.rs:269 src/feed_page.rs:386
-#: src/feeds.rs:443 src/feeds.rs:854 src/feeds.rs:1054 src/lists.rs:1199
-#: src/lists.rs:1333 src/messages.rs:703 src/messages.rs:800
-#: src/messages.rs:1061 src/messages.rs:1261 src/preferences.rs:299
-#: src/preferences.rs:472 src/preferences.rs:577 src/profile.rs:673
-#: src/profile.rs:868 src/profile.rs:985 src/starter_packs.rs:503
-#: src/window.rs:1162
+#: src/explore.rs:797 src/explore.rs:904 src/explore.rs:929 src/feed_page.rs:94
+#: src/feed_page.rs:269 src/feed_page.rs:386 src/feeds.rs:443 src/feeds.rs:854
+#: src/feeds.rs:1054 src/lists.rs:1199 src/lists.rs:1333 src/messages.rs:703
+#: src/messages.rs:800 src/messages.rs:1061 src/messages.rs:1261
+#: src/preferences.rs:299 src/preferences.rs:472 src/preferences.rs:577
+#: src/profile.rs:673 src/profile.rs:868 src/profile.rs:985
+#: src/starter_packs.rs:503 src/window.rs:1157
 msgid "Chargement interrompu."
 msgstr "Loading interrupted."
 
@@ -1649,7 +1645,7 @@ msgstr "Delete this list?"
 msgid "Elle disparaîtra pour tout le monde. Ses comptes ne sont pas prévenus."
 msgstr "It will disappear for everyone. Its accounts are not notified."
 
-#: src/lists.rs:1070 src/starter_packs.rs:769 src/window.rs:1356
+#: src/lists.rs:1070 src/starter_packs.rs:769 src/window.rs:1346
 msgid "Supprimer"
 msgstr "Delete"
 
@@ -1707,11 +1703,11 @@ msgstr "Handle"
 
 #: src/login.rs:95
 msgid ""
-"Par exemple : vous.bsky.social. Votre navigateur s'ouvrira pour confirmer la"
-" connexion ; Tsubame ne voit jamais votre mot de passe."
+"Par exemple : vous.bsky.social. Votre navigateur s'ouvrira pour confirmer la "
+"connexion ; Tsubame ne voit jamais votre mot de passe."
 msgstr ""
-"For example: you.bsky.social. Your browser will open to confirm the sign-in;"
-" Tsubame never sees your password."
+"For example: you.bsky.social. Your browser will open to confirm the sign-in; "
+"Tsubame never sees your password."
 
 #: src/login.rs:109
 msgid "Se connecter"
@@ -1734,11 +1730,11 @@ msgstr "Reopen the browser"
 msgid "Ouverture de la session…"
 msgstr "Opening session…"
 
-#: src/login.rs:179 src/window.rs:2392
+#: src/login.rs:179 src/window.rs:2382
 msgid "À propos de Tsubame"
 msgstr "About Tsubame"
 
-#: src/login.rs:184 src/login.rs:187 src/window.rs:2398 src/window.rs:2400
+#: src/login.rs:184 src/login.rs:187 src/window.rs:2388 src/window.rs:2390
 msgid "Menu principal"
 msgstr "Main menu"
 
@@ -1854,8 +1850,7 @@ msgid "Messages plus anciens"
 msgstr "Older messages"
 
 #: src/messages.rs:485
-msgid ""
-"Demande de message : cette personne ne fait pas partie de vos contacts."
+msgid "Demande de message : cette personne ne fait pas partie de vos contacts."
 msgstr "Message request: this person is not one of your contacts."
 
 #: src/messages.rs:487
@@ -1928,7 +1923,7 @@ msgstr ""
 msgid "Quitter"
 msgstr "Leave"
 
-#: src/messages.rs:956 src/window.rs:1509
+#: src/messages.rs:956 src/window.rs:1499
 msgid "Signalement envoyé. Merci."
 msgstr "Report sent. Thank you."
 
@@ -1991,7 +1986,7 @@ msgstr "Nothing to show yet"
 msgid "Pas encore disponible"
 msgstr "Not available yet"
 
-#: src/preferences.rs:107 src/window.rs:2388
+#: src/preferences.rs:107 src/window.rs:2378
 msgid "Préférences"
 msgstr "Preferences"
 
@@ -2172,7 +2167,7 @@ msgstr ""
 msgid "Gérer le compte sur Bluesky"
 msgstr "Manage the account on Bluesky"
 
-#: src/preferences.rs:829 src/window.rs:1409
+#: src/preferences.rs:829 src/window.rs:1399
 msgid "Le navigateur n'a pas pu être ouvert."
 msgstr "The browser could not be opened."
 
@@ -2238,8 +2233,8 @@ msgid ""
 "Seuls les posts dans ces langues s'affichent dans vos fils. Aucune langue "
 "cochée : toutes."
 msgstr ""
-"Only posts in these languages are shown in your feeds. None selected: all of"
-" them."
+"Only posts in these languages are shown in your feeds. None selected: all of "
+"them."
 
 #: src/preferences.rs:1074
 msgid "Aucune liste"
@@ -2314,12 +2309,11 @@ msgstr "Profile not found"
 msgid "Profil enregistré."
 msgstr "Profile saved."
 
-#: src/profile.rs:545 src/profile.rs:1263 src/window.rs:1294
-#: src/window.rs:1541
+#: src/profile.rs:545 src/profile.rs:1263 src/window.rs:1284 src/window.rs:1531
 msgid "Mode démonstration : rien n'est enregistré."
 msgstr "Demo mode: nothing is saved."
 
-#: src/profile.rs:645 src/window.rs:94 src/window.rs:1660
+#: src/profile.rs:645 src/window.rs:94 src/window.rs:1650
 msgid "Profil"
 msgstr "Profile"
 
@@ -2392,7 +2386,7 @@ msgstr "Block…"
 msgid "Signaler…"
 msgstr "Report…"
 
-#: src/profile.rs:1096 src/window.rs:1283
+#: src/profile.rs:1096 src/window.rs:1273
 msgid "Lien copié."
 msgstr "Link copied."
 
@@ -2408,7 +2402,7 @@ msgstr "Unsubscribed from labeling service."
 msgid "Abonné : ses étiquettes s'afficheront à la prochaine actualisation."
 msgstr "Subscribed: its labels will appear on the next refresh."
 
-#: src/profile.rs:1278 src/window.rs:1309
+#: src/profile.rs:1278 src/window.rs:1299
 msgid "@{} est masqué."
 msgstr "@{} is muted."
 
@@ -2420,11 +2414,11 @@ msgstr "@{} is no longer muted."
 msgid "@{} est débloqué."
 msgstr "@{} is unblocked."
 
-#: src/profile.rs:1306 src/window.rs:1524
+#: src/profile.rs:1306 src/window.rs:1514
 msgid "Bloquer @{} ?"
 msgstr "Block @{}?"
 
-#: src/profile.rs:1308 src/window.rs:1526
+#: src/profile.rs:1308 src/window.rs:1516
 msgid ""
 "Ses posts et son profil vous seront cachés, et ce compte ne pourra plus "
 "interagir avec vous. Le blocage est public."
@@ -2432,11 +2426,11 @@ msgstr ""
 "Their posts and profile will be hidden from you, and this account will no "
 "longer be able to interact with you. Blocks are public."
 
-#: src/profile.rs:1313 src/window.rs:1531
+#: src/profile.rs:1313 src/window.rs:1521
 msgid "Bloquer"
 msgstr "Block"
 
-#: src/profile.rs:1326 src/window.rs:1555
+#: src/profile.rs:1326 src/window.rs:1545
 msgid "@{} est bloqué."
 msgstr "@{} is blocked."
 
@@ -2537,8 +2531,8 @@ msgid ""
 "Le signalement est envoyé au service de modération de Bluesky. La personne "
 "signalée n'en est pas informée."
 msgstr ""
-"The report is sent to the Bluesky moderation service. The reported person is"
-" not told."
+"The report is sent to the Bluesky moderation service. The reported person is "
+"not told."
 
 #: src/report.rs:237
 msgid "Destinataire"
@@ -2648,57 +2642,57 @@ msgstr "It will disappear for everyone. Its accounts are not notified."
 msgid "Starter pack supprimé."
 msgstr "Starter pack deleted."
 
-#: src/thread.rs:41
+#: src/thread.rs:48
 msgid "Disposition du volet de lecture"
 msgstr "Reading pane layout"
 
-#: src/thread.rs:44
+#: src/thread.rs:51
 msgid "Volet à droite"
 msgstr "Pane on the right"
 
-#: src/thread.rs:45
+#: src/thread.rs:52
 msgid "Volet en dessous"
 msgstr "Pane below"
 
-#: src/thread.rs:46
+#: src/thread.rs:53
 msgid "Volet masqué"
 msgstr "Pane hidden"
 
-#: src/thread.rs:83
+#: src/thread.rs:90
 msgid "Aucun post ouvert"
 msgstr "No post open"
 
-#: src/thread.rs:84
+#: src/thread.rs:91
 msgid "Choisissez un post pour afficher la discussion."
 msgstr "Choose a post to show the conversation."
 
-#: src/thread.rs:92 src/window.rs:1183 src/window.rs:2268
+#: src/thread.rs:99 src/window.rs:1178 src/window.rs:2258
 msgid "Discussion"
 msgstr "Conversation"
 
-#: src/thread.rs:171
+#: src/thread.rs:263
 msgid "Chargement des réponses"
 msgstr "Loading replies"
 
-#: src/thread.rs:185
+#: src/thread.rs:277
 msgid "{} réponse"
 msgid_plural "{} réponses"
 msgstr[0] "{} reply"
 msgstr[1] "{} replies"
 
-#: src/thread.rs:241
+#: src/thread.rs:333
 msgid "Voir la réponse"
 msgid_plural "Voir les {} réponses"
 msgstr[0] "View the reply"
 msgstr[1] "View the {} replies"
 
-#: src/thread.rs:262
+#: src/thread.rs:354
 msgid "Afficher la réponse"
 msgid_plural "Afficher les {} réponses"
 msgstr[0] "Show the reply"
 msgstr[1] "Show the {} replies"
 
-#: src/thread.rs:299
+#: src/thread.rs:391
 msgid "Masquer les réponses"
 msgstr "Hide replies"
 
@@ -2738,7 +2732,7 @@ msgstr "No alternative text."
 msgid "image"
 msgstr "image"
 
-#: src/window.rs:82 src/window.rs:1579
+#: src/window.rs:82 src/window.rs:1569
 msgid "Signets"
 msgstr "Bookmarks"
 
@@ -2786,23 +2780,23 @@ msgstr "Sign-out failed."
 msgid "Toutes les colonnes sont ouvertes"
 msgstr "All columns are open"
 
-#: src/window.rs:1049 src/window.rs:1199
+#: src/window.rs:1049 src/window.rs:1194
 msgid "Les réponses n'ont pas pu être chargées."
 msgstr "Replies could not be loaded."
 
-#: src/window.rs:1285
+#: src/window.rs:1275
 msgid "Ce post n'a pas de lien."
 msgstr "This post has no link."
 
-#: src/window.rs:1332
+#: src/window.rs:1322
 msgid "Post de {}"
 msgstr "Post by {}"
 
-#: src/window.rs:1349
+#: src/window.rs:1339
 msgid "Supprimer ce post ?"
 msgstr "Delete this post?"
 
-#: src/window.rs:1351
+#: src/window.rs:1341
 msgid ""
 "Il sera retiré de Bluesky, avec ses j'aime et ses reposts. Cette action est "
 "définitive."
@@ -2810,78 +2804,78 @@ msgstr ""
 "It will be removed from Bluesky, with its likes and reposts. This cannot be "
 "undone."
 
-#: src/window.rs:1378
+#: src/window.rs:1368
 msgid "Post supprimé."
 msgstr "Post deleted."
 
-#: src/window.rs:1454
+#: src/window.rs:1444
 msgid "Post épinglé sur votre profil."
 msgstr "Post pinned to your profile."
 
-#: src/window.rs:1456
+#: src/window.rs:1446
 msgid "Post retiré du haut de votre profil."
 msgstr "Post unpinned from your profile."
 
-#: src/window.rs:1483
+#: src/window.rs:1473
 msgid "Ce post ne peut pas être signalé."
 msgstr "This post cannot be reported."
 
-#: src/window.rs:1508
+#: src/window.rs:1498
 msgid "Mode démonstration : rien n'est envoyé."
 msgstr "Demo mode: nothing is sent."
 
-#: src/window.rs:1661
+#: src/window.rs:1651
 msgid "Connectez-vous pour voir votre profil."
 msgstr "Sign in to see your profile."
 
-#: src/window.rs:1722
+#: src/window.rs:1712
 msgid "Le chargement a été interrompu."
 msgstr "Loading was interrupted."
 
-#: src/window.rs:1943
+#: src/window.rs:1933
 msgid "Le j'aime n'a pas été enregistré."
 msgstr "The like was not saved."
 
-#: src/window.rs:1946
+#: src/window.rs:1936
 msgid "Le j'aime n'a pas été retiré."
 msgstr "The like was not removed."
 
-#: src/window.rs:1949
+#: src/window.rs:1939
 msgid "Le repost n'a pas été enregistré."
 msgstr "The repost was not saved."
 
-#: src/window.rs:1952
+#: src/window.rs:1942
 msgid "Le repost n'a pas été retiré."
 msgstr "The repost was not removed."
 
-#: src/window.rs:1955
+#: src/window.rs:1945
 msgid "Le post n'a pas été ajouté aux signets."
 msgstr "The post was not added to bookmarks."
 
-#: src/window.rs:1958
+#: src/window.rs:1948
 msgid "Le post n'a pas été retiré des signets."
 msgstr "The post was not removed from bookmarks."
 
-#: src/window.rs:2286
+#: src/window.rs:2276
 msgid "Aucune colonne ouverte"
 msgstr "No columns open"
 
-#: src/window.rs:2296
+#: src/window.rs:2286
 msgid "Accueil"
 msgstr "Home"
 
-#: src/window.rs:2383
+#: src/window.rs:2373
 msgid "Navigation"
 msgstr "Navigation"
 
-#: src/window.rs:2389
+#: src/window.rs:2379
 msgid "Se déconnecter…"
 msgstr "Sign out…"
 
-#: src/window.rs:2560
+#: src/window.rs:2550
 msgid "Colonnes ouvertes"
 msgstr "Open columns"
 
-#: src/window.rs:2562
+#: src/window.rs:2552
 msgid "Ailleurs"
 msgstr "Elsewhere"
