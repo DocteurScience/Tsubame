@@ -445,13 +445,41 @@ fn lucie_gnome_49() -> Post {
                 "Super nouvelle. Le raccourci pour ouvrir le dossier parent est-il \
                  documenté quelque part ?",
             ),
-            reply(
-                "Romain Bailly",
-                "romain.example.social",
-                "12 min",
-                "Je confirme, testé hier sur Fedora. Mention spéciale pour la recherche \
-                 récursive.",
-            ),
+            // Une réponse qui a ses propres réponses, sur deux niveaux.
+            Post {
+                replies: 2,
+                thread: vec![
+                    Post {
+                        replies: 1,
+                        thread: vec![reply(
+                            "Romain Bailly",
+                            "romain.example.social",
+                            "3 min",
+                            "Ctrl+H, comme dans Fichiers.",
+                        )],
+                        ..reply(
+                            "Aya Koné",
+                            "aya.example.social",
+                            "8 min",
+                            "La recherche récursive, c'est le raccourci pour afficher les \
+                             fichiers cachés ?",
+                        )
+                    },
+                    reply(
+                        "Pierre Delmas",
+                        "pierre.example.social",
+                        "6 min",
+                        "Pareil sur Debian testing, et Orca annonce bien les résultats.",
+                    ),
+                ],
+                ..reply(
+                    "Romain Bailly",
+                    "romain.example.social",
+                    "12 min",
+                    "Je confirme, testé hier sur Fedora. Mention spéciale pour la recherche \
+                     récursive.",
+                )
+            },
             reply(
                 "Nadia Safi",
                 "nadia.example.social",

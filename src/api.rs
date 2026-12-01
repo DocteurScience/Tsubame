@@ -297,7 +297,11 @@ pub async fn load(
     })
 }
 
-/// Réponses directes à un post.
+/// Niveaux de réponses chargés à l'ouverture d'un post ; au-delà, une réponse s'ouvre pour
+/// voir la suite.
+const THREAD_DEPTH: u16 = 6;
+
+/// Réponses à un post, avec leurs propres réponses (dans `thread`), sur `THREAD_DEPTH` niveaux.
 pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Post>, ApiError> {
     let api = session.api().await?;
     let output = api
@@ -307,7 +311,7 @@ pub async fn replies(session: Arc<Session>, uri: String) -> Result<Vec<Post>, Ap
         .feed
         .get_post_thread(
             atrium_api::app::bsky::feed::get_post_thread::ParametersData {
-                depth: 1.try_into().ok(),
+                depth: THREAD_DEPTH.try_into().ok(),
                 parent_height: 0.try_into().ok(),
                 uri,
             }
@@ -322,13 +326,23 @@ fn replies_from_thread(thread: &Union<OutputThreadRefs>, now: DateTime<Utc>) -> 
     let Union::Refs(OutputThreadRefs::AppBskyFeedDefsThreadViewPost(thread)) = thread else {
         return Vec::new();
     };
+    replies_of(thread, now)
+}
+
+/// Les réponses d'un nœud de discussion, chacune avec les siennes.
+fn replies_of(
+    thread: &atrium_api::app::bsky::feed::defs::ThreadViewPost,
+    now: DateTime<Utc>,
+) -> Vec<Post> {
     thread
         .replies
         .iter()
         .flatten()
         .filter_map(|reply| match reply {
             Union::Refs(ThreadViewPostRepliesItem::ThreadViewPost(reply)) => {
-                Some(post_from_view(&reply.post, now))
+                let mut post = post_from_view(&reply.post, now);
+                post.thread = replies_of(reply, now);
+                Some(post)
             }
             _ => None,
         })
@@ -2735,7 +2749,19 @@ mod tests {
                             "author": {"did": "did:plc:aya", "handle": "aya.example.social", "displayName": "Aya Koné"},
                             "record": {"$type": "app.bsky.feed.post", "text": "Super nouvelle.", "createdAt": "2026-11-20T14:40:00.000Z"},
                             "indexedAt": "2026-11-20T14:40:00.000Z"
-                        }
+                        },
+                        "replies": [
+                            {
+                                "$type": "app.bsky.feed.defs#threadViewPost",
+                                "post": {
+                                    "uri": "at://did:plc:romain/app.bsky.feed.post/r3",
+                                    "cid": "bafyreie5737gdxlw5i64vzichcalba3z2v5n6icifvx5xytvske7mr3hpm",
+                                    "author": {"did": "did:plc:romain", "handle": "romain.example.social", "displayName": "Romain Bailly"},
+                                    "record": {"$type": "app.bsky.feed.post", "text": "Oui, dans l'aide.", "createdAt": "2026-11-20T14:45:00.000Z"},
+                                    "indexedAt": "2026-11-20T14:45:00.000Z"
+                                }
+                            }
+                        ]
                     },
                     {
                         "$type": "app.bsky.feed.defs#blockedPost",
@@ -2752,6 +2778,10 @@ mod tests {
         assert_eq!(replies[0].name, "Aya Koné");
         assert_eq!(replies[0].text, "Super nouvelle.");
         assert_eq!(replies[0].time, "20 min");
+        // La réponse à la réponse est gardée sous elle.
+        assert_eq!(replies[0].thread.len(), 1);
+        assert_eq!(replies[0].thread[0].name, "Romain Bailly");
+        assert!(replies[0].thread[0].thread.is_empty());
     }
 
     fn notification(reason: &str, uri: &str, subject: Option<&str>, record: &str) -> Notification {

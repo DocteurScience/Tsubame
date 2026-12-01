@@ -721,7 +721,7 @@ pub fn decorative_icon(icon: &str) -> gtk::Image {
 /// Icône et texte d'un bouton. Pas d'`AdwButtonContent` ici : il relie le
 /// bouton à son étiquette visible (`labelled-by`), qui passe avant le nom
 /// accessible : Orca lirait « 31 » au lieu de « Aimer, 31 j'aime ».
-fn icon_label(icon: &str, text: &str) -> (gtk::Box, gtk::Label) {
+pub(crate) fn icon_label(icon: &str, text: &str) -> (gtk::Box, gtk::Label) {
     let content = gtk::Box::builder()
         .spacing(6)
         .halign(gtk::Align::Center)

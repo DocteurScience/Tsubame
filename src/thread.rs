@@ -22,9 +22,8 @@ pub struct ThreadView {
     stack: gtk::Stack,
     content: gtk::Box,
     replies: gtk::Box,
-    /// Le post ouvert et ses réponses affichées (dans l'ordre des rangées).
+    /// Le post ouvert.
     current: Rc<RefCell<Option<Post>>>,
-    shown_replies: Rc<RefCell<Vec<Post>>>,
     open_reply: OpenReply,
 }
 
@@ -106,7 +105,6 @@ impl ThreadView {
                 .spacing(12)
                 .build(),
             current: Rc::default(),
-            shown_replies: Rc::default(),
             open_reply: Rc::default(),
         }
     }
@@ -153,7 +151,6 @@ impl ThreadView {
         while let Some(child) = self.replies.first_child() {
             self.replies.remove(&child);
         }
-        self.shown_replies.borrow_mut().clear();
         let heading = |text: String| {
             gtk::Label::builder()
                 .label(text)
@@ -188,38 +185,136 @@ impl ThreadView {
                     ngettext("{} réponse", "{} réponses", count).replace("{}", &count.to_string()),
                 ));
                 // Des cartes comme dans les colonnes : on peut répondre à une réponse, l'aimer…
-                // Un clic (ou Entrée) l'ouvre, avec ses propres réponses.
-                let list = gtk::ListBox::builder()
-                    .selection_mode(gtk::SelectionMode::None)
-                    .css_classes(["post-list", "thread-replies"])
-                    .build();
-                list.update_property(&[gtk::accessible::Property::Label(&gettext("Réponses"))]);
+                // Un clic (ou Entrée) l'ouvre ; ses propres réponses se déplient dessous.
+                let current = self.current.borrow().clone().map(summary);
                 for reply in replies {
-                    list.append(&crate::post_list::post_row(reply));
+                    self.replies
+                        .append(&reply_branch(reply, current.clone(), &self.open_reply, 0));
                 }
-                self.shown_replies.replace(replies.to_vec());
-                let (shown, current, open) = (
-                    self.shown_replies.clone(),
-                    self.current.clone(),
-                    self.open_reply.clone(),
-                );
-                list.connect_row_activated(move |_, row| {
-                    let reply = usize::try_from(row.index())
-                        .ok()
-                        .and_then(|i| shown.borrow().get(i).cloned());
-                    let open = open.borrow().clone();
-                    if let (Some(mut reply), Some(open)) = (reply, open) {
-                        // Le post auquel elle répond, sans ses propres réponses ni parent.
-                        reply.parent = current.borrow().clone().map(|mut parent| {
-                            parent.thread.clear();
-                            parent.parent = None;
-                            Box::new(parent)
-                        });
-                        open(reply);
-                    }
-                });
-                self.replies.append(&list);
             }
         }
     }
+}
+
+/// Profondeur au-delà de laquelle les réponses ne se décalent plus vers la droite (la colonne
+/// resterait sinon trop étroite).
+const MAX_INDENT: usize = 4;
+
+/// Post réduit à lui-même, pour le rappel au-dessus d'une réponse ouverte.
+fn summary(mut post: Post) -> Post {
+    post.thread.clear();
+    post.parent = None;
+    post
+}
+
+/// Une réponse, puis ses propres réponses : repliées sous « Afficher n réponses », décalées
+/// vers la droite avec un trait. Au-delà de ce qui est chargé, « Voir les réponses » l'ouvre.
+/// `parent` est le post auquel elle répond.
+fn reply_branch(reply: &Post, parent: Option<Post>, open: &OpenReply, depth: usize) -> gtk::Box {
+    let branch = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
+        .build();
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["post-list", "thread-replies"])
+        .build();
+    list.append(&crate::post_list::post_row(reply));
+    {
+        let (reply, parent, open) = (reply.clone(), parent.clone(), open.clone());
+        list.connect_row_activated(move |_, _| {
+            let open = open.borrow().clone();
+            if let Some(open) = open {
+                let mut reply = reply.clone();
+                reply.parent = parent.clone().map(Box::new);
+                open(reply);
+            }
+        });
+    }
+    branch.append(&list);
+
+    if reply.thread.is_empty() {
+        // Des réponses existent mais ne sont pas chargées (trop profondes) : ouvrir la réponse.
+        if reply.replies > 0 {
+            let more = gtk::Button::builder()
+                .label(
+                    ngettext("Voir la réponse", "Voir les {} réponses", reply.replies)
+                        .replace("{}", &reply.replies.to_string()),
+                )
+                .halign(gtk::Align::Start)
+                .css_classes(["flat", "thread-toggle"])
+                .build();
+            let (reply, parent, open) = (reply.clone(), parent, open.clone());
+            more.connect_clicked(move |_| {
+                let open = open.borrow().clone();
+                if let Some(open) = open {
+                    let mut reply = reply.clone();
+                    reply.parent = parent.clone().map(Box::new);
+                    open(reply);
+                }
+            });
+            branch.append(&more);
+        }
+        return branch;
+    }
+
+    let total = descendants(reply) as u32;
+    let shown_label = ngettext("Afficher la réponse", "Afficher les {} réponses", total)
+        .replace("{}", &total.to_string());
+    let (content, label) = crate::card::icon_label("pan-end-symbolic", &shown_label);
+    content.set_halign(gtk::Align::Start);
+    let icon = content.first_child().and_downcast::<gtk::Image>();
+    let toggle = gtk::Button::builder()
+        .child(&content)
+        .halign(gtk::Align::Start)
+        .css_classes(["flat", "thread-toggle"])
+        .build();
+    toggle.update_property(&[gtk::accessible::Property::Label(&shown_label)]);
+    toggle.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
+    let children = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
+        .build();
+    if depth < MAX_INDENT {
+        children.add_css_class("thread-branch");
+    }
+    let revealer = gtk::Revealer::builder()
+        .transition_type(gtk::RevealerTransitionType::SlideDown)
+        .child(&children)
+        .build();
+    branch.append(&toggle);
+    branch.append(&revealer);
+    // Les cartes des réponses ne sont construites qu'au premier dépliage.
+    let (reply, open) = (reply.clone(), open.clone());
+    toggle.connect_clicked(move |toggle| {
+        let expanded = !revealer.reveals_child();
+        if expanded && children.first_child().is_none() {
+            let me = summary(reply.clone());
+            for child in &reply.thread {
+                children.append(&reply_branch(child, Some(me.clone()), &open, depth + 1));
+            }
+        }
+        revealer.set_reveal_child(expanded);
+        let text = if expanded {
+            gettext("Masquer les réponses")
+        } else {
+            shown_label.clone()
+        };
+        label.set_label(&text);
+        if let Some(icon) = &icon {
+            icon.set_icon_name(Some(if expanded {
+                "pan-down-symbolic"
+            } else {
+                "pan-end-symbolic"
+            }));
+        }
+        toggle.update_property(&[gtk::accessible::Property::Label(&text)]);
+        toggle.update_state(&[gtk::accessible::State::Expanded(Some(expanded))]);
+    });
+    branch
+}
+
+/// Nombre de réponses sous une réponse, à tous les niveaux chargés.
+fn descendants(post: &Post) -> usize {
+    post.thread.iter().map(|child| 1 + descendants(child)).sum()
 }
