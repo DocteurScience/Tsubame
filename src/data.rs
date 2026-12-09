@@ -480,11 +480,46 @@ fn lucie_gnome_49() -> Post {
                      récursive.",
                 )
             },
+            // Une conversation qui s'enchaîne : chacun répond au précédent.
+            Post {
+                replies: 1,
+                thread: vec![Post {
+                    replies: 1,
+                    thread: vec![Post {
+                        replies: 1,
+                        thread: vec![reply(
+                            "Lucie Morel",
+                            "lucie.example.social",
+                            "1 min",
+                            "Promis, je relaie dès que la maquette est publiée.",
+                        )],
+                        ..reply(
+                            "Nadia Safi",
+                            "nadia.example.social",
+                            "2 min",
+                            "Parfait, je suivrai le ticket alors.",
+                        )
+                    }],
+                    ..reply(
+                        "Lucie Morel",
+                        "lucie.example.social",
+                        "4 min",
+                        "Plutôt pour 50 : la maquette est encore en discussion.",
+                    )
+                }],
+                ..reply(
+                    "Nadia Safi",
+                    "nadia.example.social",
+                    "5 min",
+                    "Et la vue en grille des miniatures, c'est pour 50 ou plus tard ?",
+                )
+            },
+            // L'autrice qui poursuit son propre fil : affiché en premier.
             reply(
-                "Nadia Safi",
-                "nadia.example.social",
-                "5 min",
-                "Et la vue en grille des miniatures, c'est pour 50 ou plus tard ?",
+                "Lucie Morel",
+                "lucie.example.social",
+                "26 min",
+                "Et merci à l'équipe de traduction, tout est déjà en français.",
             ),
         ],
         ..post(

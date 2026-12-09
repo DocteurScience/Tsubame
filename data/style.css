@@ -396,3 +396,16 @@ columnsview > .column + .column {
 .thread-toggle {
   font-weight: normal;
 }
+
+/* Trait entre deux cartes d'une même conversation, au niveau des avatars (14 px de marge de
+   la carte, plus la moitié de l'avatar). */
+.reply-connector {
+  min-height: 10px;
+  margin-left: 33px;
+  border-left: 2px solid alpha(currentColor, 0.2);
+}
+
+/* Dans la discussion, l'écart entre réponses vient de la boîte ou du trait, pas des rangées. */
+.thread-replies > row {
+  margin-bottom: 0;
+}

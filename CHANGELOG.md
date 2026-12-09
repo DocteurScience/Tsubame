@@ -41,7 +41,7 @@ Logiciels et Flathub).
 
 - Colonnes à plat, séparées par un trait, au lieu de cadres arrondis.
 - Discussion : toute la chaîne des posts parents, jusqu'au post d'origine, au-dessus du post ouvert.
-- Discussion : les réponses des réponses se déplient sous chacune, décalées vers la droite.
+- Discussion : les conversations s'enchaînent sous chaque réponse, reliées par un trait ; seules les branches où plusieurs personnes répondent se déplient, avec un seul cran de décalage. Le fil de l'auteur vient en premier.
 - Répondre à une réponse : dans la discussion, les réponses ont leurs boutons, et un clic en ouvre une avec ses propres réponses.
 - La colonne Notifications reste toujours ouverte, à droite.
 - Vidéo illisible : la raison s'affiche. Le Snap contient les greffons GStreamer des vidéos de Bluesky (HLS, H.264).

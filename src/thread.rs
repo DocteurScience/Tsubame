@@ -279,18 +279,18 @@ impl ThreadView {
                 // Des cartes comme dans les colonnes : on peut répondre à une réponse, l'aimer…
                 // Un clic (ou Entrée) l'ouvre ; ses propres réponses se déplient dessous.
                 let current = self.current.borrow().clone().map(summary);
-                for reply in replies {
+                let author = current
+                    .as_ref()
+                    .map(|p| p.handle.clone())
+                    .unwrap_or_default();
+                for reply in ordered(replies, &author) {
                     self.replies
-                        .append(&reply_branch(reply, current.clone(), &self.open_reply, 0));
+                        .append(&reply_chain(reply, current.clone(), &self.open_reply, 0));
                 }
             }
         }
     }
 }
-
-/// Profondeur au-delà de laquelle les réponses ne se décalent plus vers la droite (la colonne
-/// resterait sinon trop étroite).
-const MAX_INDENT: usize = 4;
 
 /// Post réduit à lui-même, pour le rappel au-dessus d'une réponse ouverte.
 fn summary(mut post: Post) -> Post {
@@ -299,60 +299,138 @@ fn summary(mut post: Post) -> Post {
     post
 }
 
-/// Une réponse, puis ses propres réponses : repliées sous « Afficher n réponses », décalées
-/// vers la droite avec un trait. Au-delà de ce qui est chargé, « Voir les réponses » l'ouvre.
-/// `parent` est le post auquel elle répond.
-fn reply_branch(reply: &Post, parent: Option<Post>, open: &OpenReply, depth: usize) -> gtk::Box {
-    let branch = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(6)
-        .build();
+/// Réponse qui continue la conversation sous `post`, sans décalage : la seule réponse, ou
+/// celle de son auteur quand il se répond à lui-même. `None` quand plusieurs personnes
+/// répondent : ce sont alors des branches à déplier.
+fn continuation(post: &Post) -> Option<usize> {
+    match post.thread.len() {
+        0 => None,
+        1 => Some(0),
+        _ => post
+            .thread
+            .iter()
+            .position(|reply| reply.handle == post.handle),
+    }
+}
+
+/// Réponses directes au post ouvert : celles de son auteur d'abord (la suite de son fil),
+/// puis les autres dans l'ordre de Bluesky.
+fn ordered<'a>(replies: &'a [Post], author: &str) -> Vec<&'a Post> {
+    let (mut own, others): (Vec<&Post>, Vec<&Post>) =
+        replies.iter().partition(|reply| reply.handle == author);
+    own.extend(others);
+    own
+}
+
+/// Carte d'une réponse dans la discussion ; un clic (ou Entrée) l'ouvre. `parent` est le post
+/// auquel elle répond.
+fn reply_card(reply: &Post, parent: Option<Post>, open: &OpenReply) -> gtk::ListBox {
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["post-list", "thread-replies"])
         .build();
     list.append(&crate::post_list::post_row(reply));
-    {
-        let (reply, parent, open) = (reply.clone(), parent.clone(), open.clone());
-        list.connect_row_activated(move |_, _| {
-            let open = open.borrow().clone();
-            if let Some(open) = open {
-                let mut reply = reply.clone();
-                reply.parent = parent.clone().map(Box::new);
-                open(reply);
-            }
-        });
-    }
-    branch.append(&list);
-
-    if reply.thread.is_empty() {
-        // Des réponses existent mais ne sont pas chargées (trop profondes) : ouvrir la réponse.
-        if reply.replies > 0 {
-            let more = gtk::Button::builder()
-                .label(
-                    ngettext("Voir la réponse", "Voir les {} réponses", reply.replies)
-                        .replace("{}", &reply.replies.to_string()),
-                )
-                .halign(gtk::Align::Start)
-                .css_classes(["flat", "thread-toggle"])
-                .build();
-            let (reply, parent, open) = (reply.clone(), parent, open.clone());
-            more.connect_clicked(move |_| {
-                let open = open.borrow().clone();
-                if let Some(open) = open {
-                    let mut reply = reply.clone();
-                    reply.parent = parent.clone().map(Box::new);
-                    open(reply);
-                }
-            });
-            branch.append(&more);
+    let (reply, open) = (reply.clone(), open.clone());
+    list.connect_row_activated(move |_, _| {
+        let open = open.borrow().clone();
+        if let Some(open) = open {
+            let mut reply = summary(reply.clone());
+            reply.parent = parent.clone().map(Box::new);
+            open(reply);
         }
-        return branch;
-    }
+    });
+    list
+}
 
-    let total = descendants(reply) as u32;
-    let shown_label = ngettext("Afficher la réponse", "Afficher les {} réponses", total)
-        .replace("{}", &total.to_string());
+/// Trait vertical entre deux cartes d'une même conversation, au niveau des avatars.
+fn connector() -> gtk::Box {
+    gtk::Box::builder()
+        .css_classes(["reply-connector"])
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build()
+}
+
+/// Une conversation à partir d'une réponse : les cartes s'enchaînent, reliées par un trait,
+/// tant que chacune n'a qu'une suite (ou la suite de son propre auteur). Quand plusieurs
+/// personnes répondent, « Afficher les n réponses » déplie ces branches, décalées d'un seul
+/// cran (`depth` 0) ; plus loin, elles ne se décalent plus. Au-delà de ce qui est chargé,
+/// « Voir les n réponses » ouvre la réponse.
+fn reply_chain(start: &Post, parent: Option<Post>, open: &OpenReply, depth: usize) -> gtk::Box {
+    let chain = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    let mut current = start.clone();
+    let mut above = parent;
+    loop {
+        chain.append(&reply_card(&current, above.clone(), open));
+        let me = summary(current.clone());
+        let next = continuation(&current);
+        let branches: Vec<Post> = current
+            .thread
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| Some(*i) != next)
+            .map(|(_, reply)| reply.clone())
+            .collect();
+        if current.thread.is_empty() && current.replies > 0 {
+            chain.append(&open_more(&current, above.clone(), open));
+        }
+        if !branches.is_empty() {
+            chain.append(&branches_toggle(branches, &me, open, depth, next.is_some()));
+        }
+        let Some(next) = next else {
+            break;
+        };
+        chain.append(&connector());
+        above = Some(me);
+        current = current.thread[next].clone();
+    }
+    chain
+}
+
+/// « Voir les n réponses » : des réponses existent mais ne sont pas chargées (trop
+/// profondes) ; le bouton ouvre la réponse.
+fn open_more(reply: &Post, parent: Option<Post>, open: &OpenReply) -> gtk::Button {
+    let more = gtk::Button::builder()
+        .label(
+            ngettext("Voir la réponse", "Voir les {} réponses", reply.replies)
+                .replace("{}", &reply.replies.to_string()),
+        )
+        .halign(gtk::Align::Start)
+        .css_classes(["flat", "thread-toggle"])
+        .build();
+    let (reply, open) = (reply.clone(), open.clone());
+    more.connect_clicked(move |_| {
+        let open = open.borrow().clone();
+        if let Some(open) = open {
+            let mut reply = summary(reply.clone());
+            reply.parent = parent.clone().map(Box::new);
+            open(reply);
+        }
+    });
+    more
+}
+
+/// Branches repliées sous une réponse : « Afficher les n réponses » (ou « n autres réponses »
+/// quand la conversation continue dessous). Construites au premier dépliage.
+fn branches_toggle(
+    branches: Vec<Post>,
+    parent: &Post,
+    open: &OpenReply,
+    depth: usize,
+    others: bool,
+) -> gtk::Box {
+    let total = branches.iter().map(|b| 1 + descendants(b)).sum::<usize>() as u32;
+    let shown_label = if others {
+        ngettext(
+            "Afficher une autre réponse",
+            "Afficher {} autres réponses",
+            total,
+        )
+    } else {
+        ngettext("Afficher la réponse", "Afficher les {} réponses", total)
+    }
+    .replace("{}", &total.to_string());
     let (content, label) = crate::card::icon_label("pan-end-symbolic", &shown_label);
     content.set_halign(gtk::Align::Start);
     let icon = content.first_child().and_downcast::<gtk::Image>();
@@ -365,25 +443,30 @@ fn reply_branch(reply: &Post, parent: Option<Post>, open: &OpenReply, depth: usi
     toggle.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
     let children = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
-        .spacing(6)
+        .spacing(12)
         .build();
-    if depth < MAX_INDENT {
+    // Un seul cran de décalage : plus loin, les branches restent alignées.
+    if depth == 0 {
         children.add_css_class("thread-branch");
     }
     let revealer = gtk::Revealer::builder()
         .transition_type(gtk::RevealerTransitionType::SlideDown)
         .child(&children)
         .build();
-    branch.append(&toggle);
-    branch.append(&revealer);
-    // Les cartes des réponses ne sont construites qu'au premier dépliage.
-    let (reply, open) = (reply.clone(), open.clone());
+    let section = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
+        .margin_top(6)
+        .margin_bottom(6)
+        .build();
+    section.append(&toggle);
+    section.append(&revealer);
+    let (parent, open) = (parent.clone(), open.clone());
     toggle.connect_clicked(move |toggle| {
         let expanded = !revealer.reveals_child();
         if expanded && children.first_child().is_none() {
-            let me = summary(reply.clone());
-            for child in &reply.thread {
-                children.append(&reply_branch(child, Some(me.clone()), &open, depth + 1));
+            for branch in &branches {
+                children.append(&reply_chain(branch, Some(parent.clone()), &open, depth + 1));
             }
         }
         revealer.set_reveal_child(expanded);
@@ -403,10 +486,46 @@ fn reply_branch(reply: &Post, parent: Option<Post>, open: &OpenReply, depth: usi
         toggle.update_property(&[gtk::accessible::Property::Label(&text)]);
         toggle.update_state(&[gtk::accessible::State::Expanded(Some(expanded))]);
     });
-    branch
+    section
 }
 
 /// Nombre de réponses sous une réponse, à tous les niveaux chargés.
 fn descendants(post: &Post) -> usize {
     post.thread.iter().map(|child| 1 + descendants(child)).sum()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn reply(handle: &str, thread: Vec<Post>) -> Post {
+        Post {
+            handle: handle.into(),
+            thread,
+            ..crate::data::posts(crate::data::Feed::Following).remove(0)
+        }
+    }
+
+    #[test]
+    fn conversations_continue_without_branching() {
+        // Une seule suite : la conversation continue.
+        assert_eq!(continuation(&reply("a", vec![reply("b", vec![])])), Some(0));
+        // L'auteur qui se répond : sa suite continue, les autres sont des branches.
+        let post = reply("a", vec![reply("b", vec![]), reply("a", vec![])]);
+        assert_eq!(continuation(&post), Some(1));
+        // Plusieurs personnes : des branches à déplier.
+        let post = reply("a", vec![reply("b", vec![]), reply("c", vec![])]);
+        assert_eq!(continuation(&post), None);
+        assert_eq!(continuation(&reply("a", vec![])), None);
+    }
+
+    #[test]
+    fn the_author_comes_first() {
+        let replies = [reply("b", vec![]), reply("a", vec![]), reply("c", vec![])];
+        let handles: Vec<&str> = ordered(&replies, "a")
+            .iter()
+            .map(|p| p.handle.as_str())
+            .collect();
+        assert_eq!(handles, ["a", "b", "c"]);
+    }
 }
