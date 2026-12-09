@@ -1066,6 +1066,26 @@ pub fn post_card(post: &Post) -> gtk::Box {
     card
 }
 
+/// Ajoute `widget` au bout de la rangée de boutons d'une carte de post (Répondre, J'aime…),
+/// calé à droite.
+pub fn append_to_stats(card: &gtk::Box, widget: &impl IsA<gtk::Widget>) {
+    let mut stack: Vec<gtk::Widget> = vec![card.clone().upcast()];
+    while let Some(node) = stack.pop() {
+        if node.has_css_class("post-stats")
+            && let Some(row) = node.downcast_ref::<gtk::Box>()
+        {
+            row.append(&gtk::Box::builder().hexpand(true).build());
+            row.append(widget);
+            return;
+        }
+        let mut child = node.first_child();
+        while let Some(widget) = child {
+            child = widget.next_sibling();
+            stack.push(widget);
+        }
+    }
+}
+
 /// Carte d'un lien joint : image d'aperçu, domaine, titre, description.
 /// Un clic ouvre le lien dans le navigateur.
 fn link_card(link: &Link) -> gtk::Widget {

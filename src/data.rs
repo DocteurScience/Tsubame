@@ -514,13 +514,36 @@ fn lucie_gnome_49() -> Post {
                     "Et la vue en grille des miniatures, c'est pour 50 ou plus tard ?",
                 )
             },
-            // L'autrice qui poursuit son propre fil : affiché en premier.
-            reply(
-                "Lucie Morel",
-                "lucie.example.social",
-                "26 min",
-                "Et merci à l'équipe de traduction, tout est déjà en français.",
-            ),
+            // L'autrice qui poursuit son propre fil, avec des réponses au post du milieu.
+            Post {
+                replies: 3,
+                thread: vec![
+                    reply(
+                        "Nadia Safi",
+                        "nadia.example.social",
+                        "15 min",
+                        "Merci à vous pour les retours pendant la bêta !",
+                    ),
+                    reply(
+                        "Pierre Delmas",
+                        "pierre.example.social",
+                        "10 min",
+                        "Bravo, et le glossaire est à jour aussi.",
+                    ),
+                    reply(
+                        "Lucie Morel",
+                        "lucie.example.social",
+                        "25 min",
+                        "Dernier point : la recherche récursive arrive aussi dans le portail.",
+                    ),
+                ],
+                ..reply(
+                    "Lucie Morel",
+                    "lucie.example.social",
+                    "26 min",
+                    "Et merci à l'équipe de traduction, tout est déjà en français.",
+                )
+            },
         ],
         ..post(
             "Lucie Morel",

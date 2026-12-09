@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tsubame\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:59+0000\n"
+"POT-Creation-Date: 2026-12-09 21:05+0000\n"
 "PO-Revision-Date: 2026-11-22\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -34,8 +34,8 @@ msgid ""
 "Tsubame est un client Bluesky natif pour le bureau GNOME. Les posts "
 "s’affichent en cartes et la discussion s’ouvre dans un volet à côté du fil."
 msgstr ""
-"Tsubame is a native Bluesky client for the GNOME desktop. Posts are shown as"
-" cards and the conversation opens in a pane next to the feed."
+"Tsubame is a native Bluesky client for the GNOME desktop. Posts are shown as "
+"cards and the conversation opens in a pane next to the feed."
 
 #: data/io.github.DocteurScience.Tsubame.metainfo.xml.in:16
 msgid "DocteurScience"
@@ -171,8 +171,8 @@ msgstr "Password “{}”"
 
 #: src/account.rs:316
 msgid ""
-"Notez-le maintenant : il ne sera plus montré. Il donne accès à votre compte,"
-" gardez-le pour vous."
+"Notez-le maintenant : il ne sera plus montré. Il donne accès à votre compte, "
+"gardez-le pour vous."
 msgstr ""
 "Write it down now: it will not be shown again. It gives access to your "
 "account, keep it to yourself."
@@ -209,7 +209,7 @@ msgstr "Pinned"
 msgid "{} a reposté"
 msgstr "{} reposted"
 
-#: src/api.rs:670 src/compose.rs:339 src/data.rs:642
+#: src/api.rs:670 src/compose.rs:339 src/data.rs:665
 msgid "En réponse à {}"
 msgstr "Replying to {}"
 
@@ -259,15 +259,15 @@ msgstr "reposted your post"
 msgid "vous suit"
 msgstr "followed you"
 
-#: src/api.rs:902 src/data.rs:762
+#: src/api.rs:902 src/data.rs:785
 msgid "vous a mentionné"
 msgstr "mentioned you"
 
-#: src/api.rs:903 src/data.rs:761
+#: src/api.rs:903 src/data.rs:784
 msgid "a répondu à votre post"
 msgstr "replied to your post"
 
-#: src/api.rs:904 src/data.rs:763
+#: src/api.rs:904 src/data.rs:786
 msgid "a cité votre post"
 msgstr "quoted your post"
 
@@ -510,8 +510,8 @@ msgstr "Your session has expired. Please sign in again."
 
 #: src/auth/mod.rs:68
 msgid ""
-"Impossible de trouver ce compte. Vérifiez l'identifiant et votre connexion à"
-" Internet."
+"Impossible de trouver ce compte. Vérifiez l'identifiant et votre connexion à "
+"Internet."
 msgstr ""
 "Could not find this account. Check the handle and your Internet connection."
 
@@ -730,39 +730,39 @@ msgstr "Repost"
 msgid "Citer…"
 msgstr "Quote…"
 
-#: src/card.rs:1129
+#: src/card.rs:1149
 msgid "Ouvrir le lien : {}"
 msgstr "Open link: {}"
 
-#: src/card.rs:1220
+#: src/card.rs:1240
 msgid "Post cité de {} : {}"
 msgstr "Quoted post by {}: {}"
 
-#: src/card.rs:1221
+#: src/card.rs:1241
 msgid "En réponse au post de {} : {}"
 msgstr "In reply to {}’s post: {}"
 
-#: src/card.rs:1307 src/feeds.rs:406 src/feeds.rs:720
+#: src/card.rs:1327 src/feeds.rs:406 src/feeds.rs:720
 msgid "{} j'aime"
 msgid_plural "{} j'aime"
 msgstr[0] "{} like"
 msgstr[1] "{} likes"
 
-#: src/card.rs:1308
+#: src/card.rs:1328
 msgid "Voir qui a aimé"
 msgstr "See who liked"
 
-#: src/card.rs:1311
+#: src/card.rs:1331
 msgid "{} repost"
 msgid_plural "{} reposts"
 msgstr[0] "{} repost"
 msgstr[1] "{} reposts"
 
-#: src/card.rs:1312
+#: src/card.rs:1332
 msgid "Voir qui a reposté"
 msgstr "See who reposted"
 
-#: src/card.rs:1373 src/compose.rs:270
+#: src/card.rs:1393 src/compose.rs:270
 msgid "Répondre"
 msgstr "Reply"
 
@@ -1157,8 +1157,7 @@ msgid ""
 msgstr "Describe what the video shows for people who cannot see it."
 
 #: src/compose.rs:2201
-msgid ""
-"Décrivez ce que montre l'image pour les personnes qui ne la voient pas."
+msgid "Décrivez ce que montre l'image pour les personnes qui ne la voient pas."
 msgstr "Describe what the image shows for people who cannot see it."
 
 #: src/desktop.rs:16
@@ -1373,14 +1372,13 @@ msgid "Aucun flux ne correspond à cette recherche."
 msgstr "No feeds match this search."
 
 #: src/explore.rs:659 src/explore.rs:750 src/explore.rs:778 src/explore.rs:788
-#: src/explore.rs:797 src/explore.rs:904 src/explore.rs:929
-#: src/feed_page.rs:94 src/feed_page.rs:269 src/feed_page.rs:386
-#: src/feeds.rs:443 src/feeds.rs:854 src/feeds.rs:1054 src/lists.rs:1199
-#: src/lists.rs:1333 src/messages.rs:703 src/messages.rs:800
-#: src/messages.rs:1061 src/messages.rs:1261 src/preferences.rs:299
-#: src/preferences.rs:472 src/preferences.rs:577 src/profile.rs:673
-#: src/profile.rs:868 src/profile.rs:985 src/starter_packs.rs:503
-#: src/window.rs:1157
+#: src/explore.rs:797 src/explore.rs:904 src/explore.rs:929 src/feed_page.rs:94
+#: src/feed_page.rs:269 src/feed_page.rs:386 src/feeds.rs:443 src/feeds.rs:854
+#: src/feeds.rs:1054 src/lists.rs:1199 src/lists.rs:1333 src/messages.rs:703
+#: src/messages.rs:800 src/messages.rs:1061 src/messages.rs:1261
+#: src/preferences.rs:299 src/preferences.rs:472 src/preferences.rs:577
+#: src/profile.rs:673 src/profile.rs:868 src/profile.rs:985
+#: src/starter_packs.rs:503 src/window.rs:1157
 msgid "Chargement interrompu."
 msgstr "Loading interrupted."
 
@@ -1707,11 +1705,11 @@ msgstr "Handle"
 
 #: src/login.rs:95
 msgid ""
-"Par exemple : vous.bsky.social. Votre navigateur s'ouvrira pour confirmer la"
-" connexion ; Tsubame ne voit jamais votre mot de passe."
+"Par exemple : vous.bsky.social. Votre navigateur s'ouvrira pour confirmer la "
+"connexion ; Tsubame ne voit jamais votre mot de passe."
 msgstr ""
-"For example: you.bsky.social. Your browser will open to confirm the sign-in;"
-" Tsubame never sees your password."
+"For example: you.bsky.social. Your browser will open to confirm the sign-in; "
+"Tsubame never sees your password."
 
 #: src/login.rs:109
 msgid "Se connecter"
@@ -1854,8 +1852,7 @@ msgid "Messages plus anciens"
 msgstr "Older messages"
 
 #: src/messages.rs:485
-msgid ""
-"Demande de message : cette personne ne fait pas partie de vos contacts."
+msgid "Demande de message : cette personne ne fait pas partie de vos contacts."
 msgstr "Message request: this person is not one of your contacts."
 
 #: src/messages.rs:487
@@ -2238,8 +2235,8 @@ msgid ""
 "Seuls les posts dans ces langues s'affichent dans vos fils. Aucune langue "
 "cochée : toutes."
 msgstr ""
-"Only posts in these languages are shown in your feeds. None selected: all of"
-" them."
+"Only posts in these languages are shown in your feeds. None selected: all of "
+"them."
 
 #: src/preferences.rs:1074
 msgid "Aucune liste"
@@ -2314,8 +2311,7 @@ msgstr "Profile not found"
 msgid "Profil enregistré."
 msgstr "Profile saved."
 
-#: src/profile.rs:545 src/profile.rs:1263 src/window.rs:1284
-#: src/window.rs:1531
+#: src/profile.rs:545 src/profile.rs:1263 src/window.rs:1284 src/window.rs:1531
 msgid "Mode démonstration : rien n'est enregistré."
 msgstr "Demo mode: nothing is saved."
 
@@ -2537,8 +2533,8 @@ msgid ""
 "Le signalement est envoyé au service de modération de Bluesky. La personne "
 "signalée n'en est pas informée."
 msgstr ""
-"The report is sent to the Bluesky moderation service. The reported person is"
-" not told."
+"The report is sent to the Bluesky moderation service. The reported person is "
+"not told."
 
 #: src/report.rs:237
 msgid "Destinataire"
@@ -2648,65 +2644,53 @@ msgstr "It will disappear for everyone. Its accounts are not notified."
 msgid "Starter pack supprimé."
 msgstr "Starter pack deleted."
 
-#: src/thread.rs:48
+#: src/thread.rs:49
 msgid "Disposition du volet de lecture"
 msgstr "Reading pane layout"
 
-#: src/thread.rs:51
+#: src/thread.rs:52
 msgid "Volet à droite"
 msgstr "Pane on the right"
 
-#: src/thread.rs:52
+#: src/thread.rs:53
 msgid "Volet en dessous"
 msgstr "Pane below"
 
-#: src/thread.rs:53
+#: src/thread.rs:54
 msgid "Volet masqué"
 msgstr "Pane hidden"
 
-#: src/thread.rs:90
+#: src/thread.rs:91
 msgid "Aucun post ouvert"
 msgstr "No post open"
 
-#: src/thread.rs:91
+#: src/thread.rs:92
 msgid "Choisissez un post pour afficher la discussion."
 msgstr "Choose a post to show the conversation."
 
-#: src/thread.rs:99 src/window.rs:1178 src/window.rs:2258
+#: src/thread.rs:100 src/window.rs:1178 src/window.rs:2258
 msgid "Discussion"
 msgstr "Conversation"
 
-#: src/thread.rs:263
+#: src/thread.rs:269
 msgid "Chargement des réponses"
 msgstr "Loading replies"
 
-#: src/thread.rs:277
+#: src/thread.rs:283
 msgid "{} réponse"
 msgid_plural "{} réponses"
 msgstr[0] "{} reply"
 msgstr[1] "{} replies"
 
-#: src/thread.rs:396
-msgid "Voir la réponse"
-msgid_plural "Voir les {} réponses"
-msgstr[0] "View the reply"
-msgstr[1] "View the {} replies"
+#: src/thread.rs:365
+msgid "{} réponse ›"
+msgid_plural "{} réponses ›"
+msgstr[0] "{} reply ›"
+msgstr[1] "{} replies ›"
 
-#: src/thread.rs:426
-msgid "Afficher une autre réponse"
-msgid_plural "Afficher {} autres réponses"
-msgstr[0] "Show one more reply"
-msgstr[1] "Show {} more replies"
-
-#: src/thread.rs:431
-msgid "Afficher la réponse"
-msgid_plural "Afficher les {} réponses"
-msgstr[0] "Show the reply"
-msgstr[1] "Show the {} replies"
-
-#: src/thread.rs:474
-msgid "Masquer les réponses"
-msgstr "Hide replies"
+#: src/thread.rs:427
+msgid "Fil d'origine"
+msgstr "Original thread"
 
 #: src/viewer.rs:20
 msgid "{} / {}"
