@@ -40,6 +40,26 @@ pub struct PostList {
     /// Numéro du chargement en cours : un résultat d'un chargement dépassé
     /// (actualisation entre-temps) est ignoré.
     generation: Cell<u64>,
+    /// Fil de posts (pas des notifications ni une recherche) : chaque discussion n'y apparaît
+    /// qu'une fois, dans sa carte la plus récente. Discussions déjà affichées.
+    slices: Cell<bool>,
+    seen: RefCell<std::collections::HashSet<String>>,
+}
+
+/// Discussion d'un post dans un fil, pour ne l'afficher qu'une fois : son post d'origine (ou
+/// lui-même). `None` pour un repost ou un post épinglé, toujours affichés.
+fn slice_key(post: &Post) -> Option<String> {
+    if post.parent.is_some() {
+        return post
+            .reply_root
+            .as_ref()
+            .map(|root| root.uri.clone())
+            .or_else(|| post.parent.as_ref()?.uri.clone());
+    }
+    if post.context.is_some() {
+        return None;
+    }
+    post.uri.clone()
 }
 
 impl PostList {
@@ -124,6 +144,8 @@ impl PostList {
             cursor: RefCell::default(),
             loading: Cell::new(false),
             generation: Cell::new(0),
+            slices: Cell::new(false),
+            seen: RefCell::default(),
         }
     }
 
@@ -137,6 +159,11 @@ impl PostList {
         });
         self.scroll.set_propagate_natural_height(!scrolls);
         self.root.set_vhomogeneous(scrolls);
+    }
+
+    /// Fil de posts : chaque discussion n'apparaît qu'une fois, dans sa carte la plus récente.
+    pub fn set_thread_slices(&self) {
+        self.slices.set(true);
     }
 
     /// Appelle `f` avec le post sélectionné dans la liste (ou `None`
@@ -222,6 +249,14 @@ impl PostList {
                     .into_iter()
                     .filter(|post| !crate::moderation::is_hidden(post))
                     .collect();
+                // Une discussion déjà affichée (plus récente) n'a pas d'autre carte.
+                if self.slices.get() {
+                    let mut seen = self.seen.borrow_mut();
+                    if !load.more {
+                        seen.clear();
+                    }
+                    posts.retain(|post| slice_key(post).is_none_or(|key| seen.insert(key)));
+                }
                 // Notifications regroupées : un groupe commencé dans une
                 // page précédente s'agrandit au lieu d'avoir une autre carte.
                 if load.more {
@@ -354,4 +389,34 @@ pub(crate) fn post_row(post: &Post) -> gtk::ListBoxRow {
     };
     row.update_property(&[gtk::accessible::Property::Label(&description)]);
     row
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_discussion_has_one_card() {
+        let mut feed = crate::data::posts(crate::data::Feed::Following);
+        let mut reply = feed.remove(0);
+        let root = feed.remove(0);
+        reply.uri = Some("at://a/app.bsky.feed.post/2".into());
+        reply.reply_root = Some(crate::data::StrongRef {
+            uri: "at://a/app.bsky.feed.post/1".into(),
+            cid: String::new(),
+        });
+        reply.parent = Some(Box::new(root.clone()));
+        assert_eq!(
+            slice_key(&reply).as_deref(),
+            Some("at://a/app.bsky.feed.post/1")
+        );
+        let mut original = root;
+        original.uri = Some("at://a/app.bsky.feed.post/1".into());
+        original.context = None;
+        // Le post d'origine seul a la même clé : il n'a pas d'autre carte.
+        assert_eq!(slice_key(&original), slice_key(&reply));
+        // Un repost reste toujours affiché.
+        original.context = Some("Nadia Safi a reposté".into());
+        assert_eq!(slice_key(&original), None);
+    }
 }

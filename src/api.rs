@@ -8,7 +8,7 @@ use atrium_api::app::bsky::actor::defs::ProfileViewBasic;
 use atrium_api::app::bsky::embed::record_with_media::ViewMediaRefs;
 use atrium_api::app::bsky::feed::defs::{
     FeedViewPost, FeedViewPostReasonRefs, PostView, PostViewEmbedRefs, ReplyRefParentRefs,
-    ThreadViewPostRepliesItem,
+    ReplyRefRootRefs, ThreadViewPostRepliesItem,
 };
 use atrium_api::app::bsky::feed::get_post_thread::OutputThreadRefs;
 use atrium_api::app::bsky::notification::list_notifications::Notification;
@@ -406,6 +406,19 @@ fn reply_root(post: &PostView) -> Option<StrongRef> {
     })
 }
 
+/// Adresse du post auquel répond celui-ci : `reply.parent` de son enregistrement.
+fn reply_parent(post: &PostView) -> Option<String> {
+    let record = serde_json::to_value(&post.record).ok()?;
+    Some(
+        record
+            .get("reply")?
+            .get("parent")?
+            .get("uri")?
+            .as_str()?
+            .to_owned(),
+    )
+}
+
 /// Texte du post : le champ `text` de l'enregistrement `app.bsky.feed.post`.
 fn record_text(post: &PostView) -> String {
     serde_json::to_value(&post.record)
@@ -520,6 +533,8 @@ pub fn post_from_view(post: &PostView, now: DateTime<Utc>) -> Post {
         group: Vec::new(),
         group_key: None,
         parent: None,
+        root: None,
+        reply_parent: reply_parent(post),
     }
 }
 
@@ -663,6 +678,12 @@ pub fn post_from_feed(item: &FeedViewPost, now: DateTime<Utc>) -> Post {
         && let Union::Refs(ReplyRefParentRefs::PostView(parent)) = &reply.parent
     {
         post.parent = Some(Box::new(post_from_view(parent, now)));
+        // Le post d'origine, s'il n'est pas déjà le parent : en tête du fil.
+        if let Union::Refs(ReplyRefRootRefs::PostView(root)) = &reply.root
+            && root.uri != parent.uri
+        {
+            post.root = Some(Box::new(post_from_view(root, now)));
+        }
     }
     post.context = match (reposted_by, replying_to) {
         _ if pinned_here => Some(gettext("Épinglé")),
@@ -958,6 +979,8 @@ pub fn post_from_notification(
             group: Vec::new(),
             group_key: None,
             parent: None,
+            root: None,
+            reply_parent: None,
         },
     };
     let author = &notification.author;
@@ -2917,6 +2940,8 @@ mod tests {
             group: vec![person("Aya"), person("Lucie")],
             group_key: key.clone(),
             parent: None,
+            root: None,
+            reply_parent: None,
             ..Post::unavailable()
         };
         let more = Post {
@@ -2924,6 +2949,8 @@ mod tests {
             group: vec![person("Nadia"), person("Romain")],
             group_key: key,
             parent: None,
+            root: None,
+            reply_parent: None,
             ..Post::unavailable()
         };
         merge_group(&mut card, more);

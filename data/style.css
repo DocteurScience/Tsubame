@@ -12,7 +12,7 @@
   background: none;
 }
 
-.post-list > row:selected .post-card {
+.post-list > row:selected > .card {
   box-shadow: 0 0 0 2px @accent_color;
 }
 
@@ -396,4 +396,13 @@ columnsview > .column + .column {
 .replies-link {
   color: @accent_color;
   font-weight: bold;
+}
+
+/* Fil dans une colonne : une seule carte, du post d'origine à la réponse (voir card.rs). */
+.post-slice > .slice-separator {
+  margin: 0 14px;
+}
+
+.post-slice > .slice-gap {
+  margin: 2px 10px;
 }

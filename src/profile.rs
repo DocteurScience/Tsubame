@@ -352,6 +352,7 @@ impl ProfilePage {
             &gettext("Connectez-vous pour voir ces posts."),
         );
         posts.set_scrolls(false);
+        posts.set_thread_slices();
 
         let details = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)

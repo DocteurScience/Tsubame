@@ -38,6 +38,7 @@ impl FeedPage {
             .build();
         header.pack_end(&refresh);
         let posts = PostList::new(title, "");
+        posts.set_thread_slices();
         let root = adw::ToolbarView::builder().content(&posts.root).build();
         root.add_top_bar(&header);
         let page = Rc::new(Self {

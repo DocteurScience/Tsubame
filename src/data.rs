@@ -67,6 +67,11 @@ pub struct Post {
     pub group_key: Option<(String, String)>,
     /// Post auquel celui-ci répond, quand le fil le fournit : affiché au-dessus de la réponse.
     pub parent: Option<Box<Post>>,
+    /// Post d'origine de la discussion, quand le fil le fournit et qu'il n'est pas le parent :
+    /// affiché en tête.
+    pub root: Option<Box<Post>>,
+    /// Adresse du post auquel celui-ci répond (`reply.parent` de son enregistrement).
+    pub reply_parent: Option<String>,
 }
 
 /// Personne citée dans une notification regroupée.
@@ -131,6 +136,8 @@ impl Post {
             group: Vec::new(),
             group_key: None,
             parent: None,
+            root: None,
+            reply_parent: None,
         }
     }
 }
@@ -371,6 +378,8 @@ fn post(
         group: Vec::new(),
         group_key: None,
         parent: None,
+        root: None,
+        reply_parent: None,
     }
 }
 
@@ -683,6 +692,54 @@ pub fn posts(feed: Feed) -> Vec<Post> {
                     1,
                     0,
                     7,
+                )
+            },
+            // Le fil d'une autrice, comme le flux le renvoie : la réponse la plus récente, son
+            // parent et le post d'origine. Affiché en une seule carte, dans l'ordre.
+            Post {
+                uri: Some("at://demo/app.bsky.feed.post/lucie-3".into()),
+                reply_root: Some(StrongRef {
+                    uri: "at://demo/app.bsky.feed.post/lucie-1".into(),
+                    cid: String::new(),
+                }),
+                reply_parent: Some("at://demo/app.bsky.feed.post/lucie-2".into()),
+                root: Some(Box::new(Post {
+                    uri: Some("at://demo/app.bsky.feed.post/lucie-1".into()),
+                    ..post(
+                        "Lucie Morel",
+                        "lucie.example.social",
+                        "6 h",
+                        "20 nov., 08:58",
+                        "Petit fil sur l'accessibilité du nouveau sélecteur de fichiers.",
+                        2,
+                        3,
+                        41,
+                    )
+                })),
+                parent: Some(Box::new(Post {
+                    uri: Some("at://demo/app.bsky.feed.post/lucie-2".into()),
+                    reply_parent: Some("at://demo/app.bsky.feed.post/lucie-1".into()),
+                    ..post(
+                        "Lucie Morel",
+                        "lucie.example.social",
+                        "6 h",
+                        "20 nov., 09:00",
+                        "La navigation au clavier va maintenant de la barre latérale à la \
+                         liste des fichiers, sans piège.",
+                        1,
+                        0,
+                        18,
+                    )
+                })),
+                ..post(
+                    "Lucie Morel",
+                    "lucie.example.social",
+                    "6 h",
+                    "20 nov., 09:02",
+                    "Et Orca annonce le nombre de fichiers sélectionnés.",
+                    0,
+                    1,
+                    12,
                 )
             },
         ],

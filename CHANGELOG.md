@@ -39,6 +39,7 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Colonnes : une discussion forme une seule carte, du post d'origine à la dernière réponse, dans l'ordre chronologique, et n'apparaît qu'une fois.
 - Colonnes à plat, séparées par un trait, au lieu de cadres arrondis.
 - Discussion : toute la chaîne des posts parents, jusqu'au post d'origine, au-dessus du post ouvert.
 - Discussion : le fil d'origine de l'auteur forme une seule carte ; les réponses sont une liste à plat, et « n réponses › » ouvre un post avec les siennes.

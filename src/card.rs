@@ -1029,8 +1029,88 @@ fn card_frame(
     (card, body)
 }
 
-/// Carte d'un post dans le fil.
+/// Carte d'un post dans le fil. Une réponse dont le fil fournit le contexte devient la carte
+/// de ce fil : post d'origine, post auquel elle répond, puis elle, dans l'ordre.
 pub fn post_card(post: &Post) -> gtk::Box {
+    if post.parent.is_some() {
+        thread_slice(post)
+    } else {
+        single_card(post)
+    }
+}
+
+/// Fil dans une colonne, comme sur Bluesky : une seule carte, du post d'origine à la réponse,
+/// séparés par un trait fin. Quand des posts manquent entre le post d'origine et le parent,
+/// « Voir tout le fil » ouvre la discussion. Un clic sur le post d'origine ou le parent l'ouvre ;
+/// ailleurs, la rangée ouvre la réponse.
+fn thread_slice(post: &Post) -> gtk::Box {
+    let slice = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .css_classes(["card", "post-slice"])
+        .build();
+    if post.unread {
+        slice.add_css_class("unread");
+    }
+    let mut leaf = post.clone();
+    leaf.context = None;
+    let parent = leaf.parent.take().map(|p| *p);
+    let root = leaf.root.take().map(|p| *p);
+    let separator = || {
+        gtk::Separator::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .css_classes(["slice-separator"])
+            .build()
+    };
+    if let Some(root) = &root {
+        slice.append(&openable(single_card(root), root));
+        slice.append(&separator());
+        // Des posts manquent entre le post d'origine et le parent.
+        let gap = parent
+            .as_ref()
+            .is_some_and(|p| p.reply_parent.is_some() && p.reply_parent != root.uri);
+        if gap {
+            let more = gtk::Button::builder()
+                .label(gettext("Voir tout le fil"))
+                .halign(gtk::Align::Start)
+                .action_name("win.open-post")
+                .action_target(&interactions::key(&leaf).to_variant())
+                .css_classes(["flat", "replies-link", "slice-gap"])
+                .build();
+            slice.append(&more);
+            slice.append(&separator());
+        }
+    }
+    if let Some(parent) = &parent {
+        slice.append(&openable(single_card(parent), parent));
+        slice.append(&separator());
+    }
+    let card = single_card(&leaf);
+    card.remove_css_class("card");
+    slice.append(&card);
+    slice
+}
+
+/// Post d'un fil, dans la carte du fil : un clic l'ouvre (et pas la réponse de la rangée).
+fn openable(card: gtk::Box, post: &Post) -> gtk::Box {
+    card.remove_css_class("card");
+    card.set_cursor(gtk::gdk::Cursor::from_name("pointer", None).as_ref());
+    let key = interactions::key(post);
+    let click = gtk::GestureClick::new();
+    // Pris avant la rangée : sinon elle ouvrirait la réponse.
+    click.connect_pressed(|gesture, _, _, _| {
+        gesture.set_state(gtk::EventSequenceState::Claimed);
+    });
+    click.connect_released(move |gesture, _, _, _| {
+        if let Some(widget) = gesture.widget() {
+            let _ = widget.activate_action("win.open-post", Some(&key.to_variant()));
+        }
+    });
+    card.add_controller(click);
+    card
+}
+
+/// Carte d'un seul post.
+fn single_card(post: &Post) -> gtk::Box {
     let (card, body) = card_frame(
         AVATAR_SIZE,
         &post.name,
@@ -1039,9 +1119,6 @@ pub fn post_card(post: &Post) -> gtk::Box {
     );
     if post.unread {
         card.add_css_class("unread");
-    }
-    if let Some(parent) = &post.parent {
-        body.append(&embedded_card(parent, Embedded::Parent));
     }
     if let Some(context) = &post.context {
         body.append(&label(context, &["dim-label", "caption"]));

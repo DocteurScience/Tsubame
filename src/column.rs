@@ -176,6 +176,9 @@ impl Column {
             &kind.title(),
             &gettext("Cette colonne n'est pas encore reliée à Bluesky."),
         );
+        if kind != ColumnKind::Notifications {
+            posts.set_thread_slices();
+        }
         let list = posts.list.clone();
 
         // Titre simple, ou menu des colonnes ouvertes quand une seule colonne
