@@ -503,6 +503,8 @@ fn add_gif_button(overlay: &gtk::Overlay, playlist: &str, description: &str, hei
             .paintable(&media)
             .height_request(height)
             .content_fit(gtk::ContentFit::Cover)
+            // Sans quoi le GIF imposerait sa largeur à la carte.
+            .can_shrink(true)
             .build();
         picture.update_property(&[gtk::accessible::Property::Label(&description)]);
         // Pause et reprise au clic, ou avec Espace sur le bouton qui l'entoure.

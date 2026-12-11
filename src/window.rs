@@ -2440,8 +2440,12 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
 
     // À la racine : l'écran de connexion ou l'application.
     let login = LoginPage::new();
+    // Chaque écran n'impose que sa propre largeur : l'écran de connexion, caché, ne doit pas
+    // élargir l'application (sinon, en palier mobile, la droite de la fenêtre est rognée).
     let root_stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
+        .hhomogeneous(false)
+        .vhomogeneous(false)
         .build();
     root_stack.add_named(&login.root, Some("login"));
     root_stack.add_named(&outer_split, Some("main"));

@@ -132,7 +132,13 @@ impl LoginPage {
         // Les builds de développement peuvent continuer sans compte : le
         // réseau n'est pas encore branché sur les fils.
         let demo = gtk::Button::builder()
-            .label(gettext("Continuer avec les posts de démonstration"))
+            .child(
+                &gtk::Label::builder()
+                    .label(gettext("Continuer avec les posts de démonstration"))
+                    .wrap(true)
+                    .justify(gtk::Justification::Center)
+                    .build(),
+            )
             .halign(gtk::Align::Center)
             .css_classes(["flat"])
             .visible(cfg!(debug_assertions))
