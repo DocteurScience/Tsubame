@@ -39,7 +39,7 @@ Logiciels et Flathub).
 
 ### Lire
 
-- Palier mobile : la fenêtre n'est plus rognée à droite. L'écran de connexion, caché, n'impose plus sa largeur ; les marges des cartes se resserrent (cibles de 44 px gardées) ; les compteurs à zéro ne sont plus affichés.
+- Palier mobile : la fenêtre n'est plus rognée à droite, ni dans les colonnes ni dans la discussion. L'écran de connexion, caché, n'impose plus sa largeur ; « n réponses › » passe sous les boutons ; les marges des cartes se resserrent (cibles de 44 px gardées) ; les compteurs à zéro ne sont plus affichés.
 - Correction : dans la carte d'une conversation, J'aime, Reposter et les autres boutons du post d'origine et du post intermédiaire font leur action au lieu d'ouvrir le post ; un j'aime, un repost ou un signet ne s'efface plus quand le post est réaffiché ; un post ouvert depuis une carte s'affiche dans le volet Discussion quand il est visible.
 - Colonnes : une discussion forme une seule carte, du post d'origine à la dernière réponse, dans l'ordre chronologique, et n'apparaît qu'une fois.
 - Colonnes à plat, séparées par un trait, au lieu de cadres arrondis.

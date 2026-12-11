@@ -1178,16 +1178,16 @@ fn single_card(post: &Post) -> gtk::Box {
     card
 }
 
-/// Ajoute `widget` au bout de la rangée de boutons d'une carte de post (Répondre, J'aime…),
-/// calé à droite.
+/// Ajoute `widget` sous la rangée de boutons d'une carte de post (Répondre, J'aime…), calé à
+/// droite. Pas dans la rangée : elle déborderait de l'écran en palier mobile.
 pub fn append_to_stats(card: &gtk::Box, widget: &impl IsA<gtk::Widget>) {
     let mut stack: Vec<gtk::Widget> = vec![card.clone().upcast()];
     while let Some(node) = stack.pop() {
         if node.has_css_class("post-stats")
-            && let Some(row) = node.downcast_ref::<gtk::Box>()
+            && let Some(body) = node.parent().and_downcast::<gtk::Box>()
         {
-            row.append(&gtk::Box::builder().hexpand(true).build());
-            row.append(widget);
+            widget.set_halign(gtk::Align::End);
+            body.insert_child_after(widget, Some(&node));
             return;
         }
         let mut child = node.first_child();
