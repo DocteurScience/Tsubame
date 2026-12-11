@@ -39,8 +39,10 @@ use crate::thread::ThreadView;
 /// Sous cette largeur, une seule colonne et la discussion en page empilée :
 /// la barre latérale, une colonne de 380 px et le volet ne tiennent plus.
 const NARROW_BREAKPOINT: &str = "max-width: 1120sp";
-/// Sous cette largeur, plus de barre latérale : barre de navigation en bas.
-const COMPACT_BREAKPOINT: &str = "max-width: 480sp";
+/// Sous cette largeur, plus de barre latérale : barre de navigation en bas. La barre latérale
+/// (200 px au moins) et une colonne (environ 320 px, davantage avec une grande police) ne
+/// tiennent plus côte à côte.
+const COMPACT_BREAKPOINT: &str = "max-width: 640sp";
 
 /// Pages hors colonnes, dans la section « Ailleurs » de la barre latérale.
 struct OtherPage {
