@@ -66,13 +66,10 @@ impl PostList {
     /// `label` nomme la liste pour les lecteurs d'écran ; `unavailable`
     /// explique pourquoi elle n'est pas encore reliée à Bluesky.
     pub fn new(label: &str, unavailable: &str) -> Self {
+        // Marges dans le style : plus étroites en palier mobile.
         let list = gtk::ListBox::builder()
             .selection_mode(gtk::SelectionMode::Single)
-            .margin_top(12)
-            .margin_bottom(12)
-            .margin_start(12)
-            .margin_end(12)
-            .css_classes(["post-list"])
+            .css_classes(["post-list", "feed-list"])
             .build();
         list.update_property(&[gtk::accessible::Property::Label(label)]);
         let scroll = gtk::ScrolledWindow::builder()

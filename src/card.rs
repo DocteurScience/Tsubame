@@ -738,7 +738,8 @@ pub(crate) fn icon_label(icon: &str, text: &str) -> (gtk::Box, gtk::Label) {
 /// Bouton d'action à icône et compteur. Le nom accessible décrit l'action et
 /// le nombre, l'icône seule ne suffit pas.
 fn stat_button(icon: &str, count: u32, accessible: String) -> gtk::Button {
-    let (content, _) = icon_label(icon, &count.to_string());
+    // Pas de « 0 », comme sur Bluesky : le nom accessible garde le nombre.
+    let (content, _) = icon_label(icon, &count_text(count));
     let button = gtk::Button::builder()
         .child(&content)
         .tooltip_text(&accessible)
@@ -748,8 +749,18 @@ fn stat_button(icon: &str, count: u32, accessible: String) -> gtk::Button {
     button
 }
 
+/// Compteur d'un bouton de carte : vide à zéro.
+fn count_text(count: u32) -> String {
+    if count == 0 {
+        String::new()
+    } else {
+        count.to_string()
+    }
+}
+
 fn stats(post: &Post) -> gtk::Box {
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    // L'écart entre les boutons vient du style (nul en palier mobile).
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     row.add_css_class("post-stats");
     let n = |count: u32| count.to_string();
     let entry = interactions::register(post);
@@ -943,7 +954,7 @@ fn interaction_button(entry: &Rc<Interactions>, which: Interaction, detailed: bo
             // Le signet est privé : pas de compteur.
             String::new()
         } else {
-            toggle.count.to_string()
+            count_text(toggle.count)
         };
         text.set_label(&visible);
         text.set_visible(!visible.is_empty());

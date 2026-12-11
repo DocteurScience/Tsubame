@@ -406,3 +406,26 @@ columnsview > .column + .column {
 .post-slice > .slice-gap {
   margin: 2px 10px;
 }
+
+/* Liste de cartes d'une colonne, et écart entre les boutons d'une carte. En palier mobile, les
+   marges se resserrent pour que la carte tienne dans 360 px avec des cibles de 44 px. */
+.feed-list {
+  margin: 12px;
+}
+
+.post-stats {
+  border-spacing: 4px;
+}
+
+.compact .feed-list {
+  margin: 8px 4px;
+}
+
+.compact .post-card {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.compact .post-stats {
+  border-spacing: 0;
+}

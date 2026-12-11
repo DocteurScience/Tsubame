@@ -39,6 +39,7 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Palier mobile : les cartes ne débordent plus de la fenêtre (marges resserrées, cibles de 44 px gardées) ; les compteurs à zéro ne sont plus affichés.
 - Correction : dans la carte d'une conversation, J'aime, Reposter et les autres boutons du post d'origine et du post intermédiaire font leur action au lieu d'ouvrir le post ; un j'aime, un repost ou un signet ne s'efface plus quand le post est réaffiché ; un post ouvert depuis une carte s'affiche dans le volet Discussion quand il est visible.
 - Colonnes : une discussion forme une seule carte, du post d'origine à la dernière réponse, dans l'ordre chronologique, et n'apparaît qu'une fois.
 - Colonnes à plat, séparées par un trait, au lieu de cadres arrondis.
