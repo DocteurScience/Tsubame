@@ -39,6 +39,7 @@ Logiciels et Flathub).
 
 ### Lire
 
+- Correction : dans la carte d'une conversation, J'aime, Reposter et les autres boutons du post d'origine et du post intermédiaire font leur action au lieu d'ouvrir le post ; un j'aime, un repost ou un signet ne s'efface plus quand le post est réaffiché ; un post ouvert depuis une carte s'affiche dans le volet Discussion quand il est visible.
 - Colonnes : une discussion forme une seule carte, du post d'origine à la dernière réponse, dans l'ordre chronologique, et n'apparaît qu'une fois.
 - Colonnes à plat, séparées par un trait, au lieu de cadres arrondis.
 - Discussion : la conversation du post ouvert, du post d'origine à la suite de son auteur, forme une seule carte, comme dans les colonnes ; les réponses sont une liste à plat, et « n réponses › » ouvre un post avec les siennes.

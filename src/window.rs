@@ -2162,7 +2162,17 @@ fn install_actions(window: &adw::ApplicationWindow, state: &Rc<State>) {
         if let (Some(state), Some(key)) = (weak.upgrade(), param.and_then(|p| p.str()))
             && let Some(entry) = interactions::find(key)
         {
-            state.open_post_page(entry.post());
+            // Depuis les colonnes, avec le volet visible : le post s'y affiche, comme une
+            // carte choisie. Sinon (volet masqué, ou depuis une page de discussion), il s'empile.
+            let at_home = state
+                .nav
+                .visible_page()
+                .is_some_and(|page| state.nav.previous_page(&page).is_none());
+            if at_home && !state.pane_hidden() {
+                state.show_post(entry.post());
+            } else {
+                state.open_post_page(entry.post());
+            }
         }
     });
     window.add_action(&open_post);

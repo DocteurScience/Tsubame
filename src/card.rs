@@ -1096,17 +1096,39 @@ fn openable(card: gtk::Box, post: &Post) -> gtk::Box {
     card.set_cursor(gtk::gdk::Cursor::from_name("pointer", None).as_ref());
     let key = interactions::key(post);
     let click = gtk::GestureClick::new();
-    // Pris avant la rangée : sinon elle ouvrirait la réponse.
-    click.connect_pressed(|gesture, _, _, _| {
-        gesture.set_state(gtk::EventSequenceState::Claimed);
-    });
-    click.connect_released(move |gesture, _, _, _| {
-        if let Some(widget) = gesture.widget() {
-            let _ = widget.activate_action("win.open-post", Some(&key.to_variant()));
+    click.connect_released(move |gesture, _, x, y| {
+        let Some(widget) = gesture.widget() else {
+            return;
+        };
+        // Un bouton (J'aime, Reposter…) ou un lien du texte fait son action, sans ouvrir.
+        if on_control(&widget, x, y) {
+            return;
         }
+        // Pris avant la rangée : sinon elle ouvrirait la réponse.
+        gesture.set_state(gtk::EventSequenceState::Claimed);
+        let _ = widget.activate_action("win.open-post", Some(&key.to_variant()));
     });
     card.add_controller(click);
     card
+}
+
+/// Le point (`x`, `y`) de `area` tombe-t-il sur un bouton ou sur un lien du texte ?
+fn on_control(area: &gtk::Widget, x: f64, y: f64) -> bool {
+    let mut current = area.pick(x, y, gtk::PickFlags::DEFAULT);
+    while let Some(widget) = current {
+        if &widget == area {
+            return false;
+        }
+        if widget.is::<gtk::Button>()
+            || widget
+                .downcast_ref::<gtk::Label>()
+                .is_some_and(|label| label.current_uri().is_some())
+        {
+            return true;
+        }
+        current = widget.parent();
+    }
+    false
 }
 
 /// Carte d'un seul post.

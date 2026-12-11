@@ -22,6 +22,9 @@ pub struct Toggle {
     pub count: u32,
     /// Requête en cours : les clics sont ignorés jusqu'à la réponse.
     pub busy: bool,
+    /// Changé ici, dans cette session : un post réaffiché depuis des données plus anciennes
+    /// (une copie gardée par une colonne) ne l'efface pas.
+    pub changed_here: bool,
 }
 
 /// Ce que demande un clic.
@@ -62,12 +65,14 @@ fn toggles(post: &Post) -> (Toggle, Toggle, Toggle) {
             record: post.like_uri.clone(),
             count: post.likes,
             busy: false,
+            changed_here: false,
         },
         Toggle {
             active: post.repost_uri.is_some(),
             record: post.repost_uri.clone(),
             count: post.reposts,
             busy: false,
+            changed_here: false,
         },
         // Un signet n'a ni enregistrement ni compteur affiché.
         Toggle {
@@ -75,6 +80,7 @@ fn toggles(post: &Post) -> (Toggle, Toggle, Toggle) {
             record: None,
             count: 0,
             busy: false,
+            changed_here: false,
         },
     )
 }
@@ -168,7 +174,7 @@ impl Interactions {
     fn refresh(&self, which: Interaction, fresh: Toggle) {
         let changed = {
             let mut toggle = self.cell(which).borrow_mut();
-            if toggle.busy || *toggle == fresh {
+            if toggle.busy || toggle.changed_here || *toggle == fresh {
                 false
             } else {
                 *toggle = fresh;
@@ -189,6 +195,7 @@ impl Interactions {
                 return None;
             }
             toggle.busy = true;
+            toggle.changed_here = true;
             let change = if toggle.active {
                 toggle.count = toggle.count.saturating_sub(1);
                 Change::Undo(toggle.record.take())
@@ -213,10 +220,12 @@ impl Interactions {
             match (result, change) {
                 (Ok(record), _) => toggle.record = record,
                 (Err(()), Change::Do) => {
+                    toggle.changed_here = false;
                     toggle.active = false;
                     toggle.count = toggle.count.saturating_sub(1);
                 }
                 (Err(()), Change::Undo(record)) => {
+                    toggle.changed_here = false;
                     toggle.active = true;
                     toggle.count += 1;
                     toggle.record = record.clone();
@@ -229,6 +238,19 @@ impl Interactions {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_change_made_here_survives_an_older_copy() {
+        let original = post("at://a/app.bsky.feed.post/keep", 3, None);
+        let entry = register(&original);
+        let change = entry.begin(Interaction::Like).unwrap();
+        entry.finish(Interaction::Like, &change, Ok(Some("at://like".into())));
+        // La colonne réaffiche sa copie, d'avant le j'aime.
+        let again = register(&original);
+        let like = again.get(Interaction::Like);
+        assert!(like.active);
+        assert_eq!(like.count, 4);
+    }
     use super::*;
     use std::cell::Cell;
 
