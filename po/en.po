@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tsubame\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 10:15+0000\n"
+"POT-Creation-Date: 2026-12-11 09:43+0000\n"
 "PO-Revision-Date: 2026-11-22\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -23,8 +23,7 @@ msgstr "Tsubame"
 msgid "Client Bluesky pour GNOME"
 msgstr "Bluesky client for GNOME"
 
-#. Traducteurs : mots-clés séparés par des points-virgules, sans traduire «
-#. Tsubame ».
+#. Traducteurs : mots-clés séparés par des points-virgules, sans traduire « Tsubame ».
 #: data/io.github.DocteurScience.Tsubame.desktop.in:6
 msgid "Bluesky;réseau social;AT Protocol;microblog;"
 msgstr "Bluesky;social network;AT Protocol;microblog;"
@@ -1302,8 +1301,7 @@ msgstr "Search posts, people, feeds…"
 msgid "Rechercher"
 msgstr "Search"
 
-#. Sans recherche : onglets « Pour vous », « Tendances », « Flux », « Starter
-#. packs »,
+#. Sans recherche : onglets « Pour vous », « Tendances », « Flux », « Starter packs »,
 #. « Personnes » (maquette).
 #: src/explore.rs:340 src/explore.rs:344
 msgid "Sujets du moment"
@@ -1887,7 +1885,7 @@ msgstr "Choose a conversation to read its messages."
 msgid "Options de la conversation"
 msgstr "Conversation options"
 
-#: src/messages.rs:542
+#: src/messages.rs:542 src/thread.rs:409
 msgid "Conversation"
 msgstr "Conversation"
 
@@ -2648,51 +2646,51 @@ msgstr "It will disappear for everyone. Its accounts are not notified."
 msgid "Starter pack supprimé."
 msgstr "Starter pack deleted."
 
-#: src/thread.rs:49
+#: src/thread.rs:47
 msgid "Disposition du volet de lecture"
 msgstr "Reading pane layout"
 
-#: src/thread.rs:52
+#: src/thread.rs:50
 msgid "Volet à droite"
 msgstr "Pane on the right"
 
-#: src/thread.rs:53
+#: src/thread.rs:51
 msgid "Volet en dessous"
 msgstr "Pane below"
 
-#: src/thread.rs:54
+#: src/thread.rs:52
 msgid "Volet masqué"
 msgstr "Pane hidden"
 
-#: src/thread.rs:91
+#: src/thread.rs:89
 msgid "Aucun post ouvert"
 msgstr "No post open"
 
-#: src/thread.rs:92
+#: src/thread.rs:90
 msgid "Choisissez un post pour afficher la discussion."
 msgstr "Choose a post to show the conversation."
 
-#: src/thread.rs:100 src/window.rs:1178 src/window.rs:2258
+#: src/thread.rs:98 src/window.rs:1178 src/window.rs:2258
 msgid "Discussion"
 msgstr "Conversation"
 
-#: src/thread.rs:269
+#: src/thread.rs:253
 msgid "Chargement des réponses"
 msgstr "Loading replies"
 
-#: src/thread.rs:283
+#: src/thread.rs:267
 msgid "{} réponse"
 msgid_plural "{} réponses"
 msgstr[0] "{} reply"
 msgstr[1] "{} replies"
 
-#: src/thread.rs:365
+#: src/thread.rs:342
 msgid "{} réponse ›"
 msgid_plural "{} réponses ›"
 msgstr[0] "{} reply ›"
 msgstr[1] "{} replies ›"
 
-#: src/thread.rs:427
+#: src/thread.rs:407
 msgid "Fil d'origine"
 msgstr "Original thread"
 

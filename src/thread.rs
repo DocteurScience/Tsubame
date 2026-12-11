@@ -24,8 +24,6 @@ pub struct ThreadView {
     stack: gtk::Stack,
     scroll: gtk::ScrolledWindow,
     content: gtk::Box,
-    /// Posts parents, du post d'origine au post auquel répond le post ouvert.
-    ancestors: gtk::Box,
     /// Carte du post ouvert.
     /// Carte du post ouvert, ou bloc du fil d'origine, et la rangée à garder en vue.
     detail: RefCell<Option<gtk::Widget>>,
@@ -109,10 +107,6 @@ impl ThreadView {
             stack,
             scroll,
             content,
-            ancestors: gtk::Box::builder()
-                .orientation(gtk::Orientation::Vertical)
-                .spacing(6)
-                .build(),
             detail: RefCell::default(),
             replies: gtk::Box::builder()
                 .orientation(gtk::Orientation::Vertical)
@@ -147,16 +141,23 @@ impl ThreadView {
             return;
         };
         self.current.replace(Some(post.clone()));
-        // Le post auquel il répond, connu tout de suite : premier parent, en attendant toute la
-        // chaîne (un post réel la charge ; un post de démonstration s'en tient là).
+        // Le post d'origine et le post auquel il répond, connus tout de suite (carte d'une
+        // colonne), en attendant toute la chaîne : un post réel la charge ; un post de
+        // démonstration s'en tient là.
         let mut shown = post.clone();
-        let parent = shown.parent.take().map(|p| *p);
+        let known: Vec<Post> = shown
+            .root
+            .take()
+            .into_iter()
+            .chain(shown.parent.take())
+            .map(|p| *p)
+            .collect();
         if post.uri.is_some() {
             shown.thread.clear();
-            self.render(&shown, parent.as_slice(), &[]);
+            self.render(&shown, &known, &[]);
             self.set_replies(None);
         } else {
-            let replies = self.render(&shown, parent.as_slice(), &post.thread);
+            let replies = self.render(&shown, &known, &post.thread);
             self.set_replies(Some(Ok(&replies)));
         }
         self.stack.set_visible_child_name("thread");
@@ -186,11 +187,8 @@ impl ThreadView {
             self.content.remove(&child);
         }
         let shape = shape(post, ancestors, replies);
-        self.content.append(&self.ancestors);
-        self.set_ancestors(&shape.ancestors);
-        let above = shape.ancestors.last().cloned().map(summary);
         let (detail, focus): (gtk::Widget, gtk::Widget) = if shape.block.len() > 1 {
-            let (block, focus) = thread_block(&shape, above, &self.open_reply);
+            let (block, focus) = thread_block(&shape, &self.open_reply);
             (block.upcast(), focus.upcast())
         } else {
             // La chaîne des parents s'affiche au-dessus, au lieu du rappel dans la carte.
@@ -203,20 +201,6 @@ impl ThreadView {
         self.detail.replace(Some(focus));
         self.content.append(&self.replies);
         shape.replies
-    }
-
-    /// Posts parents d'autres auteurs, du plus ancien au plus récent. Un clic en ouvre un.
-    fn set_ancestors(&self, ancestors: &[Post]) {
-        while let Some(child) = self.ancestors.first_child() {
-            self.ancestors.remove(&child);
-        }
-        self.ancestors.set_visible(!ancestors.is_empty());
-        let mut parent: Option<Post> = None;
-        for ancestor in ancestors {
-            self.ancestors
-                .append(&reply_card(ancestor, parent.clone(), &self.open_reply));
-            parent = Some(summary(ancestor.clone()));
-        }
     }
 
     /// Fait défiler jusqu'au post ouvert, une fois les parents placés au-dessus.
@@ -304,26 +288,20 @@ fn summary(mut post: Post) -> Post {
 /// Discussion mise en forme autour d'un post ouvert.
 #[derive(Debug, Default)]
 struct Shape {
-    /// Parents d'autres auteurs, au-dessus.
-    ancestors: Vec<Post>,
-    /// Fil d'origine : les posts que l'auteur enchaîne, du premier au dernier chargé. Le post
-    /// ouvert y est à l'indice `opened` ; seul, le bloc n'a que lui.
+    /// La conversation en une seule carte : tous les parents, du post d'origine au post ouvert,
+    /// puis la suite que l'auteur du post ouvert enchaîne. Le post ouvert y est à l'indice
+    /// `opened` ; seul, le bloc n'a que lui.
     block: Vec<Post>,
     opened: usize,
     /// Réponses au post ouvert, hors suite du fil.
     replies: Vec<Post>,
 }
 
-/// Répartit la discussion : les derniers parents du même auteur et ses réponses à lui-même
-/// forment avec le post ouvert le bloc du fil d'origine ; les autres parents restent au-dessus,
-/// les autres réponses dessous.
+/// Répartit la discussion : les parents et les réponses de l'auteur à lui-même forment avec
+/// le post ouvert une seule carte, comme dans les colonnes ; les autres réponses sont dessous.
 fn shape(post: &Post, ancestors: &[Post], replies: &[Post]) -> Shape {
     let author = post.handle.as_str();
-    let split = ancestors
-        .iter()
-        .rposition(|ancestor| ancestor.handle != author)
-        .map_or(0, |i| i + 1);
-    let mut block = ancestors[split..].to_vec();
+    let mut block = ancestors.to_vec();
     let opened = block.len();
     let mut me = post.clone();
     me.thread = replies.to_vec();
@@ -345,7 +323,6 @@ fn shape(post: &Post, ancestors: &[Post], replies: &[Post]) -> Shape {
         block.push(segment);
     }
     Shape {
-        ancestors: ancestors[..split].to_vec(),
         block,
         opened,
         replies: listed,
@@ -412,28 +389,38 @@ fn row(post: &Post, link: Option<&gtk::Button>) -> gtk::ListBoxRow {
     row
 }
 
-/// Bloc du fil d'origine : une seule carte, un post par rangée, séparés par un trait fin.
-/// Chaque post porte « 2/3 » ; le post ouvert est marqué. Un clic sur un autre post l'ouvre ;
+/// Conversation en une seule carte, un post par rangée, séparés par un trait fin. Le fil d'un
+/// seul auteur porte « 2/3 » ; le post ouvert est marqué. Un clic sur un autre post l'ouvre ;
 /// « n réponses › » ouvre un post avec ses réponses. Rend le bloc et la rangée du post ouvert.
-fn thread_block(
-    shape: &Shape,
-    above: Option<Post>,
-    open: &OpenReply,
-) -> (gtk::ListBox, gtk::ListBoxRow) {
+fn thread_block(shape: &Shape, open: &OpenReply) -> (gtk::ListBox, gtk::ListBoxRow) {
     let block = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list", "thread-block"])
         .build();
-    block.update_property(&[gtk::accessible::Property::Label(&gettext("Fil d'origine"))]);
     let count = shape.block.len();
-    let mut parent = above;
+    // « 2/3 » seulement pour le fil d'un seul auteur ; sinon c'est une conversation.
+    let one_author = shape
+        .block
+        .iter()
+        .all(|segment| segment.handle == shape.block[0].handle);
+    block.update_property(&[gtk::accessible::Property::Label(&if one_author {
+        gettext("Fil d'origine")
+    } else {
+        gettext("Conversation")
+    })]);
+    let mut parent: Option<Post> = None;
     let mut parents = Vec::new();
     let mut opened_row = None;
     for (index, segment) in shape.block.iter().enumerate() {
         let mut shown = summary(segment.clone());
-        shown.time = format!("{} · {}/{}", segment.time, index + 1, count);
+        // « En réponse à… » : le post visé est juste au-dessus.
+        shown.context = None;
+        if one_author {
+            shown.time = format!("{} · {}/{}", segment.time, index + 1, count);
+        }
+        // Le lien ne compte pas la réponse affichée juste en dessous ; celles du post ouvert
+        // sont listées sous le bloc.
         let continued = index + 1 < count;
-        // Les réponses du post ouvert sont listées sous le bloc.
         let others = other_replies(segment, continued);
         let link = (index != shape.opened && others > 0)
             .then(|| replies_link(segment, others, parent.clone(), open));
@@ -493,17 +480,19 @@ mod tests {
         assert_eq!(handles(&s.block), ["a", "a", "a"]);
         assert_eq!(s.opened, 0);
         assert_eq!(handles(&s.replies), ["b"]);
-        assert!(s.ancestors.is_empty());
     }
 
     #[test]
-    fn a_post_opened_in_the_middle_keeps_its_thread() {
-        // Parents : z (autre auteur), puis a, a : le bloc commence au premier a.
-        let ancestors = [post("z", vec![]), post("a", vec![]), post("a", vec![])];
-        let s = shape(&post("a", vec![]), &ancestors, &[post("b", vec![])]);
-        assert_eq!(handles(&s.ancestors), ["z"]);
-        assert_eq!(handles(&s.block), ["a", "a", "a"]);
-        assert_eq!(s.opened, 2);
+    fn the_whole_conversation_forms_one_block() {
+        // Parents de tous les auteurs, puis le post ouvert et la suite de son auteur.
+        let ancestors = [post("z", vec![]), post("b", vec![]), post("a", vec![])];
+        let s = shape(
+            &post("a", vec![]),
+            &ancestors,
+            &[post("b", vec![]), post("a", vec![])],
+        );
+        assert_eq!(handles(&s.block), ["z", "b", "a", "a", "a"]);
+        assert_eq!(s.opened, 3);
         assert_eq!(handles(&s.replies), ["b"]);
     }
 
